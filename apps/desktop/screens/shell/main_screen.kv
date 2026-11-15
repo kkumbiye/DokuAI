@@ -1,0 +1,101 @@
+#: import dp kivy.metrics.dp
+#: import doku_tokens doku_ui.tokens
+
+# Application shell — nav panel / workspace host / status bar.
+# The workspace host (id: content) receives one view widget per destination,
+# attached from Python (see desktop.screens registry).  The reusable NavItem
+# template lives in ui/nav_item.kv.
+
+<MainScreen>:
+    MDBoxLayout:
+        orientation: "vertical"
+
+        MDBoxLayout:
+            orientation: "horizontal"
+
+            # -- left navigation panel ------------------------------------
+            MDBoxLayout:
+                orientation: "vertical"
+                size_hint_x: None
+                width: dp(248)
+                padding: dp(10), dp(16)
+                md_bg_color: doku_tokens.COLORS.surface_1
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: dp(64)
+                    padding: dp(12), 0, 0, dp(12)
+                    MDLabel:
+                        text: "Doku"
+                        bold: True
+                        font_size: "22sp"
+                        halign: "left"
+                        theme_text_color: "Custom"
+                        text_color: doku_tokens.COLORS.primary
+                    MDLabel:
+                        text: "Business operating environment"
+                        font_size: "10sp"
+                        halign: "left"
+                        theme_text_color: "Custom"
+                        text_color: doku_tokens.COLORS.on_surface_muted
+
+                MDBoxLayout:
+                    id: nav_box
+                    orientation: "vertical"
+                    adaptive_height: True
+                    spacing: dp(2)
+                    NavItem:
+                        destination: "Command Centre"
+                        icon: "view-dashboard-outline"
+                        label: "Command Centre"
+                    NavItem:
+                        destination: "Point of Sale"
+                        icon: "point-of-sale"
+                        label: "Point of Sale"
+                    NavItem:
+                        destination: "Inventory"
+                        icon: "package-variant-closed"
+                        label: "Inventory"
+                    NavItem:
+                        destination: "Customers"
+                        icon: "account-multiple-outline"
+                        label: "Customers"
+                    NavItem:
+                        destination: "Printing & Orders"
+                        icon: "printer-outline"
+                        label: "Printing & Orders"
+                    NavItem:
+                        destination: "Sales History"
+                        icon: "receipt-text-outline"
+                        label: "Sales History"
+                    NavItem:
+                        destination: "Reports"
+                        icon: "chart-box-outline"
+                        label: "Reports"
+
+            # -- workspace host ----------------------------------------------
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(24), dp(16)
+                DokuScreenHeader:
+                    id: header
+                    title: "Command Centre"
+                    subtitle: ""
+                MDBoxLayout:
+                    id: content
+                    orientation: "vertical"
+
+        # -- status bar -----------------------------------------------------
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(32)
+            padding: dp(12), dp(6)
+            md_bg_color: doku_tokens.COLORS.surface_1
+            MDLabel:
+                id: status_label
+                text: "Local backend: connecting…"
+                font_size: "11sp"
+                halign: "left"
+                theme_text_color: "Custom"
+                text_color: doku_tokens.COLORS.on_surface_muted

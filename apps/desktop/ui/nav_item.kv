@@ -1,0 +1,19 @@
+#: import dp kivy.metrics.dp
+#: import doku_tokens doku_ui.tokens
+
+# Reusable template: a single navigation destination row.
+# Selection highlight is toggled from Python via md_bg_color.
+
+<NavItem>:
+    size_hint_y: None
+    height: dp(46)
+    radius: [dp(12)] * 4
+    md_bg_color: (0, 0, 0, 0)
+    MDButton:
+        style: "text"
+        size_hint: 1, None
+        on_press: app.show(root.destination)
+        MDButtonIcon:
+            icon: root.icon
+        MDButtonText:
+            text: root.label

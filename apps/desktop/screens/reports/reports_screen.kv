@@ -1,0 +1,13 @@
+#: import dp kivy.metrics.dp
+
+# Reports — daily sales table + payment-method breakdown, stacked vertically.
+# Tables are attached from Python.
+
+<ReportsView>:
+    orientation: "vertical"
+    MDBoxLayout:
+        id: content_slot
+        orientation: "vertical"
+        adaptive_height: True
+        spacing: dp(16)
+        padding: [dp(4), dp(8)]

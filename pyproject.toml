@@ -1,0 +1,65 @@
+[project]
+name = "doku"
+version = "0.1.0"
+description = "Doku - intelligent business operating environment"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.15",
+    "djangorestframework-simplejwt>=5.3",
+    "drf-spectacular>=0.27",
+    "python-dotenv>=1.0",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "kivy>=2.3",
+    "kivymd>=2.0",
+    "requests>=2.31",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "ruff>=0.4",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = []
+py-modules = []
+
+[tool.ruff]
+line-length = 112
+target-version = "py311"
+src = ["apps/backend", "packages"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501", "I001"]
+"*/settings/*" = ["E501"]
+"*/tests/*" = ["E501"]
+"tests/*" = ["E501"]
+"*/management/commands/*" = ["E501"]
+"apps/desktop/*" = ["E402"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["apps/backend", "."]
+testpaths = [
+    "apps/backend/modules",
+    "apps/backend/doku_platform",
+    "apps/backend/tests",
+    "tests",
+]
+addopts = "-q --strict-markers"
+markers = [
+    "integration: cross-module or system level test",
+]

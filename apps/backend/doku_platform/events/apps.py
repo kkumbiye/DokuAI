@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class EventsConfig(AppConfig):
+    name = "doku_platform.events"
+    label = "platform_events"
+    verbose_name = "Platform Events"

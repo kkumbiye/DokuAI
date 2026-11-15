@@ -1,0 +1,464 @@
+#: import dp kivy.metrics.dp
+#: import doku_tokens doku_ui.tokens
+#: import doku_theme doku_ui.theme
+
+# Point of Sale — two-pane terminal.
+#
+# LEFT  = product search + results (rows attached from Python).
+# RIGHT = branch/customer context, cart (lines attached from Python), a
+#         display-only totals strip ("the till") and the action row.
+#         Checkout is the single primary action; money figures use the
+#         mono face so columns align.
+
+<ResultRow>:
+    orientation: "horizontal"
+    padding: [dp(12), dp(6), dp(12), dp(6)]
+    spacing: dp(12)
+
+    MDBoxLayout:
+        orientation: "vertical"
+        adaptive_height: True
+        size_hint_y: None
+        spacing: dp(2)
+
+        MDLabel:
+            text: root.name
+            bold: True
+            font_size: "14sp"
+            halign: "left"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface
+            size_hint_y: None
+            height: dp(20)
+            shorten: True
+            shorten_from: "right"
+            max_lines: 1
+            text_size: self.width, None
+
+        MDLabel:
+            text: root.sku
+            font_size: "12sp"
+            halign: "left"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface_subtle
+            size_hint_y: None
+            height: dp(16)
+            shorten: True
+            shorten_from: "right"
+            max_lines: 1
+            text_size: self.width, None
+
+    MDLabel:
+        text: root.price_text
+        bold: True
+        font_size: "14sp"
+        font_name: doku_theme.MONO_FONT_NAME
+        halign: "right"
+        valign: "middle"
+        theme_text_color: "Custom"
+        text_color: doku_tokens.COLORS.on_surface
+        size_hint_x: None
+        width: dp(110)
+        shorten: True
+        shorten_from: "left"
+        max_lines: 1
+        text_size: self.width, None
+
+
+<CartLine>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: dp(84)
+    padding: [dp(12), dp(8), dp(12), dp(8)]
+    spacing: dp(4)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_y: None
+        height: dp(20)
+        spacing: dp(8)
+
+        MDLabel:
+            text: root.name
+            bold: True
+            font_size: "14sp"
+            halign: "left"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface
+            shorten: True
+            shorten_from: "right"
+            max_lines: 1
+            text_size: self.width, None
+
+        MDLabel:
+            text: root.total_text
+            bold: True
+            font_size: "14sp"
+            font_name: doku_theme.MONO_FONT_NAME
+            halign: "right"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface
+            size_hint_x: None
+            width: dp(110)
+            shorten: True
+            shorten_from: "left"
+            max_lines: 1
+            text_size: self.width, None
+
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(4)
+
+        MDLabel:
+            text: root.sku
+            font_size: "12sp"
+            halign: "left"
+            valign: "middle"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface_subtle
+            shorten: True
+            shorten_from: "right"
+            max_lines: 1
+            text_size: self.width, None
+
+        MDIconButton:
+            icon: "minus"
+            size_hint: None, None
+            size: dp(44), dp(44)
+            theme_icon_color: "Custom"
+            icon_color: doku_tokens.COLORS.on_surface_muted
+            on_press: root.dec()
+
+        MDLabel:
+            text: root.quantity_text
+            font_size: "13sp"
+            font_name: doku_theme.MONO_FONT_NAME
+            halign: "center"
+            valign: "middle"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_surface
+            size_hint_x: None
+            width: dp(52)
+
+        MDIconButton:
+            icon: "plus"
+            size_hint: None, None
+            size: dp(44), dp(44)
+            theme_icon_color: "Custom"
+            icon_color: doku_tokens.COLORS.primary
+            on_press: root.inc()
+
+        MDIconButton:
+            icon: "trash-can-outline"
+            size_hint: None, None
+            size: dp(44), dp(44)
+            theme_icon_color: "Custom"
+            icon_color: doku_tokens.COLORS.danger
+            on_press: root.remove()
+
+
+<HeldTicket>:
+    size_hint: None, None
+    height: dp(44)
+    width: max(dp(72), chip_label.texture_size[0] + dp(44))
+
+    MDIcon:
+        icon: "timer-sand"
+        theme_icon_color: "Custom"
+        icon_color: doku_tokens.COLORS.primary
+        theme_font_size: "Custom"
+        font_size: "14sp"
+        size_hint_x: None
+        width: dp(14)
+
+    MDLabel:
+        id: chip_label
+        text: root.label
+        font_size: "12sp"
+        bold: True
+        halign: "left"
+        valign: "middle"
+        theme_text_color: "Custom"
+        text_color: doku_tokens.COLORS.on_primary_container
+        size_hint_x: None
+        width: self.texture_size[0]
+        text_size: None, self.height
+
+
+<PosView>:
+    MDBoxLayout:
+        orientation: "vertical"
+        spacing: dp(12)
+
+        MDBoxLayout:
+            orientation: "horizontal"
+            spacing: dp(16)
+
+            # -- left: catalogue --------------------------------------------------
+            MDCard:
+                id: search_pane
+                orientation: "vertical"
+                style: "elevated"
+                theme_bg_color: "Custom"
+                md_bg_color: doku_tokens.COLORS.surface_0
+                radius: [dp(12), dp(12), dp(12), dp(12)]
+                padding: [dp(16), dp(16), dp(16), dp(16)]
+                spacing: dp(12)
+                size_hint_x: 11
+
+                MDTextField:
+                    id: search_field
+                    mode: "outlined"
+                    size_hint_y: None
+                    height: dp(56)
+                    on_text: root.schedule_search(self.text)
+                    on_text_validate: root.add_top_result()
+                    MDTextFieldLeadingIcon:
+                        icon: "magnify"
+                    MDTextFieldHintText:
+                        text: "Search name, SKU or barcode"
+
+                MDScrollView:
+                    bar_width: dp(6)
+                    do_scroll_x: False
+
+                    MDBoxLayout:
+                        id: results_slot
+                        orientation: "vertical"
+                        adaptive_height: True
+                        size_hint_y: None
+                        spacing: dp(4)
+                        padding: [0, dp(2), 0, dp(2)]
+
+            # -- right: the till ----------------------------------------------------
+            MDBoxLayout:
+                orientation: "vertical"
+                size_hint_x: 9
+                spacing: dp(12)
+
+                # Branch and customer context.
+                MDCard:
+                    orientation: "horizontal"
+                    style: "elevated"
+                    theme_bg_color: "Custom"
+                    md_bg_color: doku_tokens.COLORS.surface_0
+                    radius: [dp(12), dp(12), dp(12), dp(12)]
+                    padding: [dp(12), dp(6), dp(12), dp(6)]
+                    spacing: dp(12)
+                    size_hint_y: None
+                    height: dp(52)
+
+                    MDBoxLayout:
+                        id: branch_box
+                        orientation: "horizontal"
+                        size_hint_x: 1
+                        spacing: dp(6)
+
+                        MDIcon:
+                            icon: "store-outline"
+                            theme_icon_color: "Custom"
+                            icon_color: doku_tokens.COLORS.on_surface_muted
+                            theme_font_size: "Custom"
+                            font_size: "18sp"
+                            size_hint_x: None
+                            width: dp(20)
+
+                        MDLabel:
+                            id: branch_label
+                            text: "Branch"
+                            font_size: "13sp"
+                            halign: "left"
+                            valign: "middle"
+                            theme_text_color: "Custom"
+                            text_color: doku_tokens.COLORS.on_surface
+                            shorten: True
+                            shorten_from: "right"
+                            max_lines: 1
+                            text_size: self.width, None
+
+                        MDButton:
+                            id: branch_change_button
+                            style: "text"
+                            on_press: root.open_branch_picker()
+                            MDButtonText:
+                                text: "Change"
+
+                    MDBoxLayout:
+                        id: customer_box
+                        orientation: "horizontal"
+                        size_hint_x: 1
+                        spacing: dp(6)
+
+                        MDIcon:
+                            icon: "account-outline"
+                            theme_icon_color: "Custom"
+                            icon_color: doku_tokens.COLORS.on_surface_muted
+                            theme_font_size: "Custom"
+                            font_size: "18sp"
+                            size_hint_x: None
+                            width: dp(20)
+
+                        MDLabel:
+                            id: customer_label
+                            text: "Walk-in customer"
+                            font_size: "13sp"
+                            halign: "left"
+                            valign: "middle"
+                            theme_text_color: "Custom"
+                            text_color: doku_tokens.COLORS.on_surface
+                            shorten: True
+                            shorten_from: "right"
+                            max_lines: 1
+                            text_size: self.width, None
+
+                        MDIconButton:
+                            id: customer_clear_button
+                            icon: "close"
+                            theme_icon_color: "Custom"
+                            icon_color: doku_tokens.COLORS.on_surface_muted
+                            on_press: root.clear_customer()
+
+                # Cart: held tickets, lines, and the dark totals strip.
+                MDCard:
+                    id: cart_card
+                    orientation: "vertical"
+                    style: "elevated"
+                    theme_bg_color: "Custom"
+                    md_bg_color: doku_tokens.COLORS.surface_0
+                    radius: [dp(12), dp(12), dp(12), dp(12)]
+                    padding: [0, 0, 0, 0]
+                    spacing: dp(0)
+
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        adaptive_height: True
+                        size_hint_y: None
+                        padding: [dp(16), dp(12), dp(16), dp(8)]
+                        spacing: dp(8)
+
+                        MDLabel:
+                            text: "Cart"
+                            bold: True
+                            font_size: "18sp"
+                            halign: "left"
+                            theme_text_color: "Custom"
+                            text_color: doku_tokens.COLORS.on_surface
+                            size_hint_y: None
+                            height: dp(24)
+
+                        MDBoxLayout:
+                            id: held_slot
+                            orientation: "horizontal"
+                            adaptive_height: True
+                            size_hint_y: None
+                            spacing: dp(8)
+
+                    MDScrollView:
+                        bar_width: dp(6)
+                        do_scroll_x: False
+
+                        MDBoxLayout:
+                            id: cart_slot
+                            orientation: "vertical"
+                            adaptive_height: True
+                            size_hint_y: None
+                            padding: [dp(8), dp(4), dp(8), dp(4)]
+                            spacing: dp(4)
+
+                    # The till: dark strip, the one bold element on the screen.
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: dp(64)
+                        padding: [dp(16), dp(10), dp(16), dp(10)]
+                        spacing: dp(12)
+                        md_bg_color: doku_tokens.COLORS.surface_inverse
+                        radius: [0, 0, dp(12), dp(12)]
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            size_hint_x: 1
+
+                            MDLabel:
+                                id: items_count_label
+                                text: "0 lines"
+                                font_size: "11sp"
+                                halign: "left"
+                                valign: "bottom"
+                                theme_text_color: "Custom"
+                                text_color: doku_tokens.COLORS.on_surface_inverse
+                                opacity: 0.7
+                                size_hint_y: None
+                                height: dp(18)
+
+                            MDLabel:
+                                text: "Display subtotal"
+                                font_size: "11sp"
+                                halign: "left"
+                                valign: "top"
+                                theme_text_color: "Custom"
+                                text_color: doku_tokens.COLORS.on_surface_inverse
+                                opacity: 0.7
+                                size_hint_y: None
+                                height: dp(18)
+
+                        MDLabel:
+                            id: total_label
+                            text: "PGK 0.00"
+                            bold: True
+                            font_size: "22sp"
+                            font_name: doku_theme.MONO_FONT_NAME
+                            halign: "right"
+                            valign: "middle"
+                            theme_text_color: "Custom"
+                            text_color: doku_tokens.COLORS.on_surface_inverse
+
+                # Action row: Hold / Clear / Add Customer / Checkout (primary).
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    size_hint_y: None
+                    height: dp(48)
+                    spacing: dp(8)
+
+                    MDButton:
+                        id: hold_button
+                        style: "tonal"
+                        height: dp(44)
+                        on_press: root.hold_sale()
+                        MDButtonIcon:
+                            icon: "pause"
+                        MDButtonText:
+                            text: "Hold"
+
+                    MDButton:
+                        id: clear_button
+                        style: "text"
+                        height: dp(44)
+                        on_press: root.clear_cart()
+                        MDButtonIcon:
+                            icon: "trash-can-outline"
+                        MDButtonText:
+                            text: "Clear"
+
+                    MDButton:
+                        id: customer_button
+                        style: "outlined"
+                        height: dp(44)
+                        on_press: root.open_customer_picker()
+                        MDButtonIcon:
+                            icon: "account-plus-outline"
+                        MDButtonText:
+                            text: "Add Customer"
+
+                    MDButton:
+                        id: checkout_button
+                        style: "filled"
+                        theme_width: "Custom"
+                        size_hint_x: 1
+                        height: dp(48)
+                        on_press: root.open_checkout()
+                        MDButtonIcon:
+                            icon: "check"
+                        MDButtonText:
+                            text: "Checkout"
