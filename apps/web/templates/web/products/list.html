@@ -1,0 +1,68 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Products and Services</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Products, categories and standard services the business sells.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"products.create" %}<a href="{% url 'web:product_new' %}" class="btn-primary">Add product</a>{% endif %}
+      {% if workspace|can:"services.create" %}<a href="{% url 'web:service_new' %}" class="btn-secondary">Add service</a>{% endif %}
+      <a href="{% url 'web:services' %}" class="btn-secondary">Services</a>
+      <a href="{% url 'web:categories' %}" class="btn-secondary">Categories</a>
+    </div>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="product-q" class="label">Search products</label>
+      <input id="product-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Name, SKU or barcode">
+    </div>
+    <div class="min-w-44">
+      <label for="product-category" class="label">Category</label>
+      <select id="product-category" name="category" class="input">
+        <option value="">All categories</option>
+        {% for category in categories %}
+        <option value="{{ category.pk }}" {% if selected_category and selected_category.pk == category.pk %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Products">
+    {% if products %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="th">SKU</th>
+          <th class="th">Product</th>
+          <th class="th">Category</th>
+          <th class="th text-right">Selling price</th>
+          <th class="th">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td font-mono text-body-small">{{ product.sku }}</td>
+          <td class="td"><a href="{% url 'web:product_detail' product.pk %}" class="link">{{ product.name }}</a></td>
+          <td class="td text-on-surface-muted">{{ product.category.name|default:"Uncategorised" }}</td>
+          <td class="td money">{{ product.selling_price|money:workspace.currency }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=product.status tone=product.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center">
+      <p class="text-body font-semibold text-on-surface">No products found</p>
+      <p class="mt-1 text-body-small text-on-surface-muted">Adjust the search or add your first product.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

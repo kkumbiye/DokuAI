@@ -1,0 +1,71 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Printing Jobs</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Production board and job history for the print shop.</p>
+    </div>
+    {% if workspace|can:"printing.create" %}<a href="{% url 'web:printing_new' %}" class="btn-primary">New printing job</a>{% endif %}
+  </div>
+
+  {% if board %}
+  <div class="flex flex-wrap gap-2">
+    {% for status, count in board.items %}
+    <a href="?status={{ status|urlencode }}" class="inline-flex items-center gap-2 rounded-md border border-divider bg-surface-0 px-3 py-2 text-body-small hover:bg-primary-soft">
+      <span class="font-medium text-on-surface">{{ status }}</span>
+      <span class="rounded-full bg-surface-2 px-2 font-mono text-caption font-semibold text-on-surface-muted">{{ count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="printing-q" class="label">Search jobs</label>
+      <input id="printing-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Job number, title or customer">
+    </div>
+    <div class="min-w-44">
+      <label for="printing-status" class="label">Status</label>
+      <select id="printing-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Received" {% if status == "Received" %}selected{% endif %}>Received</option>
+        <option value="Quotation Pending" {% if status == "Quotation Pending" %}selected{% endif %}>Quotation Pending</option>
+        <option value="Awaiting Customer Approval" {% if status == "Awaiting Customer Approval" %}selected{% endif %}>Awaiting Customer Approval</option>
+        <option value="Confirmed" {% if status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+        <option value="Queued" {% if status == "Queued" %}selected{% endif %}>Queued</option>
+        <option value="In Production" {% if status == "In Production" %}selected{% endif %}>In Production</option>
+        <option value="Quality Check" {% if status == "Quality Check" %}selected{% endif %}>Quality Check</option>
+        <option value="Ready for Collection" {% if status == "Ready for Collection" %}selected{% endif %}>Ready for Collection</option>
+        <option value="Completed" {% if status == "Completed" %}selected{% endif %}>Completed</option>
+        <option value="Cancelled" {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Printing jobs">
+    {% if jobs %}
+    <table class="table">
+      <thead><tr><th class="th">Job</th><th class="th">Customer</th><th class="th">Priority</th><th class="th">Received</th><th class="th">Expected</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:printing_detail' job.pk %}" class="link">{{ job.job_title }}</a><p class="font-mono text-caption text-on-surface-subtle">{{ job.job_number }}</p></td>
+          <td class="td">{{ job.customer.display_name|default:"—" }}</td>
+          <td class="td text-on-surface-muted">{{ job.priority }}</td>
+          <td class="td whitespace-nowrap">{{ job.received_at|date:"j M Y" }}</td>
+          <td class="td whitespace-nowrap">{{ job.expected_completion_at|date:"j M Y"|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=job.job_status tone=job.job_status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No printing jobs found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filters or take in a new job.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

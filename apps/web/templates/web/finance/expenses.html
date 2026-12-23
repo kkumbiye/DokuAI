@@ -1,0 +1,71 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Expenses</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Recorded expenses, payment status and posting state.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"finance.record_expense" %}<a href="{% url 'web:expense_new' %}" class="btn-primary">Record expense</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Unpaid expenses</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ unpaid_total|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Shown</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ expenses|length }}</p></div>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-44">
+      <label for="expense-status" class="label">Status</label>
+      <select id="expense-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="draft" {% if status == "draft" %}selected{% endif %}>Draft</option>
+        <option value="submitted" {% if status == "submitted" %}selected{% endif %}>Submitted</option>
+        <option value="approved" {% if status == "approved" %}selected{% endif %}>Approved</option>
+        <option value="paid" {% if status == "paid" %}selected{% endif %}>Paid</option>
+        <option value="posted" {% if status == "posted" %}selected{% endif %}>Posted</option>
+        <option value="rejected" {% if status == "rejected" %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Expenses">
+    {% if expenses %}
+    <table class="table">
+      <thead><tr><th class="th">Expense</th><th class="th">Date</th><th class="th">Account</th><th class="th">Description</th><th class="th text-right">Amount</th><th class="th">Payment</th><th class="th">Status</th><th class="th text-right">Action</th></tr></thead>
+      <tbody>
+        {% for expense in expenses %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-mono text-body-small">{{ expense.expense_number }}</td>
+          <td class="td whitespace-nowrap">{{ expense.expense_date|date:"j M Y" }}</td>
+          <td class="td text-on-surface-muted">{{ expense.category_account.account_name|default:"—" }}</td>
+          <td class="td">{{ expense.description }}</td>
+          <td class="td money">{{ expense.amount|money:expense.currency_code }}</td>
+          <td class="td"><span class="text-body-small">{{ expense.payment_status }}</span></td>
+          <td class="td">{% include "web/partials/_chip.html" with label=expense.status tone=expense.status|status_tone %}</td>
+          <td class="td text-right">
+            {% if workspace|can:"finance.record_expense" %}
+              {% if expense.status == "draft" or expense.status == "submitted" or expense.status == "approved" or expense.payment_status == "unpaid" %}
+              <form method="post" action="{% url 'web:expense_pay' expense.pk %}" class="inline-flex items-center gap-1">
+                {% csrf_token %}
+                <input name="payment_reference" class="input h-9 w-28" aria-label="Payment reference for {{ expense.expense_number }}" placeholder="Reference">
+                <button type="submit" class="btn-secondary btn-sm">Pay</button>
+              </form>
+              {% else %}<span class="text-body-small text-on-surface-subtle">—</span>{% endif %}
+            {% else %}<span class="text-body-small text-on-surface-subtle">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No expenses found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filter or record the first expense.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ sale.sale_number }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">{{ sale.sale_date|date:"j F Y" }} · {{ sale.customer.display_name|default:"Walk-in customer" }} · {{ sale.branch.name }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "web/partials/_chip.html" with label=sale.sale_status tone=sale.sale_status|status_tone %}
+      {% include "web/partials/_chip.html" with label=sale.payment_status tone=sale.payment_status|status_tone %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+    <section class="surface lg:col-span-2" aria-labelledby="sale-items-heading">
+      <div class="border-b border-divider px-4 py-3"><h2 id="sale-items-heading" class="panel-title">Items</h2></div>
+      <table class="table">
+        <thead><tr><th class="th">Item</th><th class="th text-right">Qty</th><th class="th text-right">Unit price</th><th class="th text-right">Line total</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr class="border-b border-divider last:border-0">
+            <td class="td">{{ item.description_snapshot }}</td>
+            <td class="td money">{{ item.quantity|qty }}</td>
+            <td class="td money">{{ item.unit_price|money:sale.currency_code }}</td>
+            <td class="td money">{{ item.line_total|money:sale.currency_code }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <dl class="flex flex-col gap-1.5 border-t border-divider p-4 text-body">
+        <div class="flex justify-between"><dt class="text-on-surface-muted">Subtotal</dt><dd class="font-mono">{{ sale.subtotal|money:sale.currency_code }}</dd></div>
+        <div class="flex justify-between"><dt class="text-on-surface-muted">Discount</dt><dd class="font-mono">{{ sale.discount_total|money:sale.currency_code }}</dd></div>
+        <div class="flex justify-between"><dt class="text-on-surface-muted">Tax</dt><dd class="font-mono">{{ sale.tax_total|money:sale.currency_code }}</dd></div>
+        <div class="flex justify-between text-body font-semibold"><dt>Total</dt><dd class="font-mono">{{ sale.grand_total|money:sale.currency_code }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="flex flex-col gap-4">
+      <section class="card" aria-labelledby="sale-payments-heading">
+        <h2 id="sale-payments-heading" class="panel-title">Payments</h2>
+        {% if payments %}
+        <ul class="mt-3 flex flex-col divide-y divide-divider">
+          {% for payment in payments %}
+          <li class="flex items-center justify-between gap-2 py-2">
+            <div><p class="text-body font-medium">{{ payment.payment_method }}</p><p class="text-caption text-on-surface-subtle">{{ payment.payment_number }} · {{ payment.payment_status }}</p></div>
+            <span class="font-mono text-body-small">{{ payment.amount|money:payment.currency_code }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mt-3 text-body text-on-surface-muted">No payments recorded.</p>
+        {% endif %}
+        {% if receipt %}<p class="mt-3 text-body-small text-on-surface-muted">Receipt {{ receipt.receipt_number }} issued {{ receipt.issued_at|date:"j M Y H:i" }}.</p>{% endif %}
+      </section>
+
+      {% if refunds %}
+      <section class="card" aria-labelledby="sale-refunds-heading">
+        <h2 id="sale-refunds-heading" class="panel-title">Refunds</h2>
+        <ul class="mt-3 flex flex-col divide-y divide-divider">
+          {% for refund in refunds %}
+          <li class="flex items-center justify-between gap-2 py-2">
+            <div><p class="text-body font-medium">{{ refund.refund_number }}</p><p class="text-caption text-on-surface-subtle">{{ refund.refund_status }} · {{ refund.reason|default:"—" }}</p></div>
+            <span class="font-mono text-body-small">{{ refund.amount|money:sale.currency_code }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if workspace|can:"sales.refund" and sale.sale_status == "Completed" %}
+      <section class="card" aria-labelledby="sale-refund-form-heading">
+        <h2 id="sale-refund-form-heading" class="panel-title">Record refund</h2>
+        <form method="post" action="{% url 'web:sale_refund' sale.pk %}" class="mt-3">
+          {% csrf_token %}
+          <div>
+            <label for="refund-amount" class="label">Amount</label>
+            <input id="refund-amount" name="amount" inputmode="decimal" class="input" required>
+          </div>
+          <div class="mt-3">
+            <label for="refund-reason" class="label">Reason</label>
+            <input id="refund-reason" name="reason" class="input" required>
+          </div>
+          <button type="submit" class="btn-danger mt-3">Refund sale</button>
+        </form>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

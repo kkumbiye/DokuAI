@@ -1,0 +1,62 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">SKUs are unique within your business.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="sku" class="label">SKU <span aria-hidden="true">*</span></label>
+        <input id="sku" name="sku" class="input" required value="{{ form.sku|default:'' }}">
+      </div>
+      <div>
+        <label for="name" class="label">Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{{ form.name|default:'' }}">
+      </div>
+      <div>
+        <label for="category" class="label">Category</label>
+        <select id="category" name="category" class="input">
+          <option value="">Uncategorised</option>
+          {% for category in categories %}
+          <option value="{{ category.pk }}" {% if product and product.category_id == category.pk or form.category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="unit_of_measure" class="label">Unit</label>
+        <input id="unit_of_measure" name="unit_of_measure" class="input" value="{% firstof form.unit_of_measure product.unit_of_measure 'Each' %}">
+      </div>
+      <div>
+        <label for="selling_price" class="label">Selling price <span aria-hidden="true">*</span></label>
+        <input id="selling_price" name="selling_price" inputmode="decimal" class="input" required value="{% firstof form.selling_price product.selling_price '' %}">
+      </div>
+      <div>
+        <label for="purchase_cost" class="label">Purchase cost</label>
+        <input id="purchase_cost" name="purchase_cost" inputmode="decimal" class="input" value="{% firstof form.purchase_cost product.purchase_cost '' %}">
+      </div>
+      <div>
+        <label for="reorder_level" class="label">Reorder level</label>
+        <input id="reorder_level" name="reorder_level" inputmode="decimal" class="input" value="{% firstof form.reorder_level product.reorder_level '' %}">
+      </div>
+      <div class="flex items-center gap-2 pt-6">
+        <input id="track_inventory" name="track_inventory" type="checkbox" class="h-4 w-4" {% if not form or form.track_inventory == 'on' or product.track_inventory %}checked{% endif %}>
+        <label for="track_inventory" class="text-body text-on-surface">Track inventory</label>
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="description" class="label">Description</label>
+      <textarea id="description" name="description" class="textarea">{% firstof form.description product.description '' %}</textarea>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">{% if product %}Save changes{% else %}Add product{% endif %}</button>
+      <a href="{% if product %}{% url 'web:product_detail' product.pk %}{% else %}{% url 'web:products' %}{% endif %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

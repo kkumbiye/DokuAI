@@ -1,0 +1,59 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if customer %}Edit customer{% else %}Add customer{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Individuals need a name; organisations need a business name.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="customer_type" class="label">Customer type</label>
+        <select id="customer_type" name="customer_type" class="input">
+          <option value="Individual" {% if form.customer_type == 'Individual' or not form.customer_type and not customer or customer and customer.customer_type == 'Individual' %}selected{% endif %}>Individual</option>
+          <option value="Organisation" {% if form.customer_type == 'Organisation' or customer and customer.customer_type == 'Organisation' %}selected{% endif %}>Organisation</option>
+        </select>
+      </div>
+      <div>
+        <label for="phone_number" class="label">Phone</label>
+        <input id="phone_number" name="phone_number" type="tel" class="input" value="{% firstof form.phone_number customer.phone_number '' %}">
+      </div>
+      <div>
+        <label for="first_name" class="label">First name</label>
+        <input id="first_name" name="first_name" class="input" value="{% firstof form.first_name customer.first_name '' %}">
+      </div>
+      <div>
+        <label for="last_name" class="label">Last name</label>
+        <input id="last_name" name="last_name" class="input" value="{% firstof form.last_name customer.last_name '' %}">
+      </div>
+      <div>
+        <label for="organisation_name" class="label">Organisation name</label>
+        <input id="organisation_name" name="organisation_name" class="input" value="{% firstof form.organisation_name customer.organisation_name '' %}">
+      </div>
+      <div>
+        <label for="email" class="label">Email</label>
+        <input id="email" name="email" type="email" class="input" value="{% firstof form.email customer.email '' %}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="address" class="label">Address</label>
+      <textarea id="address" name="address" class="textarea">{% firstof form.address customer.address '' %}</textarea>
+    </div>
+    <div class="mt-4">
+      <label for="notes" class="label">Notes</label>
+      <textarea id="notes" name="notes" class="textarea">{% firstof form.notes customer.notes '' %}</textarea>
+    </div>
+    <div class="mt-4 flex items-center gap-2">
+      <input id="credit_enabled" name="credit_enabled" type="checkbox" class="h-4 w-4" {% if form.credit_enabled == 'on' or customer.credit_enabled %}checked{% endif %}>
+      <label for="credit_enabled" class="text-body text-on-surface">Allow credit account purchases</label>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">{% if customer %}Save changes{% else %}Add customer{% endif %}</button>
+      <a href="{% if customer %}{% url 'web:customer_detail' customer.pk %}{% else %}{% url 'web:customers' %}{% endif %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,10 +1,13 @@
 # Doku Design System
 
-Single source of UI truth for every Doku client. A future Tailwind webapp is
-built from this file; the KivyMD desktop app implements it through
+Single source of UI truth for every Doku client. Doku V1 is web-first: the
+local browser client (Django templates, HTMX, Tailwind CSS) implements this
+file as the primary surface. The KivyMD desktop app is the later desktop and
+mobile port target and implements the same tokens through
 `packages/doku_ui/tokens.py` (values), `theme.py` (application) and
 `components.py` (widgets). Read this file before designing any Doku surface —
-it is implementable without reading the codebase.
+it is implementable without reading the codebase. See
+`docs/decisions/ADR-052-web-first-local-browser-client.md`.
 
 ---
 
@@ -56,7 +59,7 @@ Soft `*_container` colours are backgrounds and always pair with their dark
 | Token | Hex | Use |
 |---|---|---|
 | `surface_0` | `#FFFFFF` | Cards, table rows (top level) |
-| `surface_1` | `#F6F8FA` | Page background, nav panel, status bar |
+| `surface_1` | `#F6F8FA` | Page background, status bar |
 | `surface_2` | `#EEF2F6` | Wells, filled controls |
 | `surface_3` | `#E4EAF0` | Deeper wells |
 | `surface_4` | `#D8E1E9` | Deepest level |
@@ -65,6 +68,18 @@ Soft `*_container` colours are backgrounds and always pair with their dark
 | `on_surface_muted` | `#475569` | Secondary text, icons |
 | `on_surface_subtle` | `#64748B` | Metadata text |
 | `on_surface_inverse` | `#F8FAFC` | Text on `surface_inverse` |
+
+### Navigation rail (shell) — navy
+
+| Token | Hex | Use |
+|---|---|---|
+| `nav_surface` | `#17263B` | Navigation rail background |
+| `nav_surface_hover` | `#1F3350` | Hovered destination |
+| `nav_surface_active` | `#24405F` | Active destination tint |
+| `on_nav` | `#FFFFFF` | Brand block, destination text |
+| `on_nav_muted` | `#B9C6D6` | Group headers, tagline |
+| `nav_accent` | `#2DD4BF` | Active indicator, badge pill |
+| `on_nav_accent` | `#0B2A26` | Badge text |
 | `outline` | `#CBD5E1` | Hairlines, input borders |
 | `outline_strong` | `#94A3B8` | Emphasised lines, empty-state icons |
 | `divider` | `#E2E8F0` | Row dividers |
@@ -199,9 +214,39 @@ build the same contracts.
 
 ### Workspace list (Inventory, Customers, Sales History…)
 
-Nav panel (248, `surface_1`) · header with title/subtitle · one elevated card
-containing the data table · errors render as the standard empty state. One
-primary action in the header when a screen has one.
+Navy rail (248dp, `nav_surface`) · light workspace · header with title/subtitle
+· one elevated card containing the data table · errors render as the standard
+empty state. One primary action in the header when a screen has one.
+
+### Navigation rail (grouped, role-aware)
+
+```
+┌─ Doku ─────────────────────────────┐
+│ Business operating environment     │
+│                                    │
+│ DAILY OPERATIONS                   │
+│  ◉ Command Centre                  │  ← active: nav_surface_active + teal bar
+│    Point of Sale                   │  (only when sales.create held)
+│    Printing & Orders               │
+│ CATALOGUE & CUSTOMERS              │
+│    Inventory · Customers           │
+│ INSIGHT & CONTROL                  │
+│    Sales History · Reports         │
+└────────────────────────────────────┘
+```
+
+- Groups are defined in `desktop.screens.NAV_GROUPS` (title + items with an
+  optional minimum `permission`). The rail is rebuilt at sign-in from the
+  user's effective permission codes; a destination without its permission is
+  omitted, and a group whose every destination is hidden is dropped.
+- Group headers are uppercase overlines (`on_nav_muted`, 10sp bold); items are
+  46dp rows with icon + label, active state = `nav_surface_active` fill plus
+  the teal accent on the icon.
+- Optional badge pill (`nav_accent` background, `on_nav_accent` text) for
+  unread notifications; count 0 hides it.
+- The shell never trusts the client for permission decisions — the rail is
+  only a convenience mirror; every destination's backend endpoints enforce
+  authority server-side.
 
 ### Command Centre
 

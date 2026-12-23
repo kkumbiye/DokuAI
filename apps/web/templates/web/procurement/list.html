@@ -1,0 +1,76 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Procurement</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Purchase orders, approvals and goods receiving.</p>
+    </div>
+    {% if workspace|can:"procurement.create" %}<a href="{% url 'web:procurement_new' %}" class="btn-primary">New purchase order</a>{% endif %}
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="po-q" class="label">Search purchase orders</label>
+      <input id="po-q" name="q" type="search" value="{{ query }}" class="input" placeholder="PO number or supplier">
+    </div>
+    <div class="min-w-44">
+      <label for="po-status" class="label">Status</label>
+      <select id="po-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Draft" {% if status == "Draft" %}selected{% endif %}>Draft</option>
+        <option value="Submitted" {% if status == "Submitted" %}selected{% endif %}>Submitted</option>
+        <option value="Approved" {% if status == "Approved" %}selected{% endif %}>Approved</option>
+        <option value="Partially Received" {% if status == "Partially Received" %}selected{% endif %}>Partially Received</option>
+        <option value="Fully Received" {% if status == "Fully Received" %}selected{% endif %}>Fully Received</option>
+        <option value="Closed" {% if status == "Closed" %}selected{% endif %}>Closed</option>
+        <option value="Cancelled" {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Purchase orders">
+    {% if orders %}
+    <table class="table">
+      <thead><tr><th class="th">PO</th><th class="th">Supplier</th><th class="th">Order date</th><th class="th">Expected</th><th class="th text-right">Total</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:procurement_detail' order.pk %}" class="link font-mono">{{ order.purchase_order_number }}</a></td>
+          <td class="td">{{ order.supplier.name }}</td>
+          <td class="td whitespace-nowrap">{{ order.order_date|date:"j M Y" }}</td>
+          <td class="td whitespace-nowrap">{{ order.expected_delivery_date|date:"j M Y"|default:"—" }}</td>
+          <td class="td money">{{ order.grand_total|money:order.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=order.status tone=order.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No purchase orders found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filters or raise a new purchase order.</p></div>
+    {% endif %}
+  </section>
+
+  {% if receipts %}
+  <section class="surface" aria-label="Goods receipts">
+    <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Recent goods receipts</h2></div>
+    <table class="table">
+      <thead><tr><th class="th">Receipt</th><th class="th">Purchase order</th><th class="th">Received</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for receipt in receipts %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-mono text-body-small">{{ receipt.receipt_number }}</td>
+          <td class="td"><a href="{% url 'web:procurement_detail' receipt.purchase_order.pk %}" class="link font-mono">{{ receipt.purchase_order.purchase_order_number }}</a></td>
+          <td class="td whitespace-nowrap">{{ receipt.received_at|date:"j M Y H:i" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=receipt.status tone=receipt.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

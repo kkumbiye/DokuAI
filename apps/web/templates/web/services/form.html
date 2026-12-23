@@ -1,0 +1,36 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if service %}Edit service{% else %}Add service{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Service codes are unique within your business.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="service_code" class="label">Service code <span aria-hidden="true">*</span></label>
+        <input id="service_code" name="service_code" class="input" required value="{% firstof form.service_code service.service_code '' %}">
+      </div>
+      <div>
+        <label for="name" class="label">Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{% firstof form.name service.name '' %}">
+      </div>
+      <div>
+        <label for="standard_price" class="label">Standard price <span aria-hidden="true">*</span></label>
+        <input id="standard_price" name="standard_price" inputmode="decimal" class="input" required value="{% firstof form.standard_price service.standard_price '' %}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="description" class="label">Description</label>
+      <textarea id="description" name="description" class="textarea">{% firstof form.description service.description '' %}</textarea>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">{% if service %}Save changes{% else %}Add service{% endif %}</button>
+      <a href="{% url 'web:services' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

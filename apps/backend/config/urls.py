@@ -79,4 +79,9 @@ _api_patterns = [
     path("", include("doku_platform.tasks.urls")),
 ]
 
-urlpatterns += [path(f"{API_PREFIX}/", include((_api_patterns, "api"), namespace="v1"))]
+urlpatterns += [
+    path(f"{API_PREFIX}/", include((_api_patterns, "api"), namespace="v1")),
+    # Local browser client (session + CSRF). Mounted last so it never shadows
+    # the API, schema or health routes.
+    path("", include("web.urls")),
+]

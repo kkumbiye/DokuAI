@@ -1,0 +1,42 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Customers</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Customer records, contact details and credit accounts.</p>
+    </div>
+    {% if workspace|can:"customers.create" %}<a href="{% url 'web:customer_new' %}" class="btn-primary">Add customer</a>{% endif %}
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="customer-q" class="label">Search customers</label>
+      <input id="customer-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Name, phone or email">
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Customers">
+    {% if customers %}
+    <table class="table">
+      <thead>
+        <tr><th class="th">Customer</th><th class="th">Type</th><th class="th">Contact</th><th class="th">Status</th></tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:customer_detail' customer.pk %}" class="link">{{ customer.display_name }}</a></td>
+          <td class="td">{{ customer.customer_type }}</td>
+          <td class="td text-on-surface-muted">{{ customer.phone_number|default:customer.email|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=customer.status tone=customer.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No customers found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the search or add your first customer.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

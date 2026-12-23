@@ -1,0 +1,46 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Roles and permissions</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Role templates shared by Doku and custom roles for this business.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if can_create %}<a href="{% url 'web:role_new' %}" class="btn-primary">New role</a>{% endif %}
+      <a href="{% url 'web:users' %}" class="btn-secondary">Users and Roles</a>
+    </div>
+  </div>
+
+  <section class="surface" aria-label="Roles">
+    {% if roles %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="th">Role</th>
+          <th class="th">Description</th>
+          <th class="th">Type</th>
+          <th class="th text-right">Permissions</th>
+          <th class="th">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in roles %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ row.role.name }}</td>
+          <td class="td text-on-surface-muted">{{ row.role.description|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=row.role.is_system_role|yesno:"System,Custom" tone=row.custom|yesno:"warning,info" %}</td>
+          <td class="td text-right">{{ row.permission_count }}</td>
+          <td class="td"><a href="{% url 'web:role_edit' row.role.pk %}" class="link">{% if row.custom %}Edit{% else %}View{% endif %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No roles are defined for this business.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

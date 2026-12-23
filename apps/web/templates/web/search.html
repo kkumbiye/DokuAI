@@ -1,0 +1,50 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div>
+    <h1 class="text-title font-semibold text-on-surface">Search</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Results across products, people, orders, jobs and sales.</p>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-56 flex-1">
+      <label for="global-search" class="label">Search</label>
+      <input id="global-search" name="q" type="search" value="{{ query }}" class="input" placeholder="Search records…" autofocus>
+    </div>
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+
+  {% if query %}
+    {% if groups %}
+      {% for group in groups %}
+      <section class="surface" aria-label="{{ group.label }}">
+        <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">{{ group.label }}</h2></div>
+        {% if group.results %}
+        <ul class="flex flex-col divide-y divide-divider">
+          {% for result in group.results %}
+          <li class="px-4 py-2.5">
+            <a href="{{ result.url }}" class="link font-medium">{{ result.label }}</a>
+            {% if result.detail %}<p class="text-caption text-on-surface-subtle">{{ result.detail }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="p-4 text-body-small text-on-surface-muted">No matching {{ group.label|lower }}.</p>
+        {% endif %}
+      </section>
+      {% endfor %}
+    {% else %}
+      <div class="surface p-8 text-center">
+        <p class="text-body font-semibold text-on-surface">No results for “{{ query }}”</p>
+        <p class="mt-1 text-body-small text-on-surface-muted">Try a different name, number or reference.</p>
+      </div>
+    {% endif %}
+  {% else %}
+  <div class="surface p-8 text-center">
+    <p class="text-body font-semibold text-on-surface">Search the business</p>
+    <p class="mt-1 text-body-small text-on-surface-muted">Enter a product SKU, customer name, order or receipt number.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

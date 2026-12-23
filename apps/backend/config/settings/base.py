@@ -7,6 +7,7 @@ fallback that production refuses to use.
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -15,6 +16,12 @@ from dotenv import load_dotenv
 # apps/backend
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 REPO_ROOT = BASE_DIR.parent.parent
+
+# apps/ holds Django apps that are not backend business modules (currently the
+# local browser client app ``web``). Importable as top-level packages.
+APPS_DIR = BASE_DIR.parent
+if str(APPS_DIR) not in sys.path:
+    sys.path.insert(0, str(APPS_DIR))
 
 load_dotenv(REPO_ROOT / ".env")
 
@@ -99,7 +106,11 @@ BUSINESS_APPS = [
     "modules.configuration",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PLATFORM_APPS + BUSINESS_APPS
+WEB_APPS = [
+    "web",
+]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PLATFORM_APPS + BUSINESS_APPS + WEB_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -107,6 +118,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "web.middleware.SessionLockMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "doku_platform.monitoring.middleware.RequestContextMiddleware",
@@ -169,6 +181,26 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------------------
 
 AUTH_USER_MODEL = "identity.User"
+
+# Local browser client: Django sessions and CSRF, same-origin on loopback.
+LOGIN_URL = "web:login"
+LOGIN_REDIRECT_URL = "web:app"
+LOGOUT_REDIRECT_URL = "web:login"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+# Configurable session policy (IDN-004, security spec §7): cookie lifetime and
+# idle auto-lock. Set the idle lock to 0 to disable automatic locking.
+SESSION_COOKIE_AGE = max(0, env_int("DOKU_SESSION_COOKIE_AGE", 86400))
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool("DOKU_SESSION_EXPIRE_AT_BROWSER_CLOSE", False)
+DOKU_SESSION_IDLE_LOCK_SECONDS = max(0, env_int("DOKU_SESSION_IDLE_LOCK_SECONDS", 900))
+
+# Dev-only login hint mirroring the demo seed (never shown in production).
+DOKU_DEMO_HINT_ENABLED = env_bool("DOKU_DEMO_HINT_ENABLED", DOKU_ENVIRONMENT == "development")
+
+# Local backups (single-computer V1): directory for verified zip archives.
+# Empty means ``<repo>/.backups``.
+DOKU_BACKUP_DIR = env("DOKU_BACKUP_DIR", "") or ""
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

@@ -1,0 +1,270 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ report_title }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">{% if report == "balance-sheet" %}As at {{ as_of|date:"j F Y" }}{% elif report == "inventory" %}Stock valuation and low-stock items{% else %}Period {{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}{% endif %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'web:report_export' report %}{% if report == 'balance-sheet' %}?as_of={{ as_of|date:'Y-m-d' }}{% elif report != 'inventory' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}{% endif %}" class="btn-secondary">Export CSV</a>
+      <a href="{% url 'web:finance_reports' %}" class="btn-secondary">All reports</a>
+    </div>
+  </div>
+
+  {% if report != "inventory" %}
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    {% if report == "balance-sheet" %}
+    <div>
+      <label for="report-as-of" class="label">As at</label>
+      <input id="report-as-of" name="as_of" type="date" value="{{ as_of|date:'Y-m-d' }}" class="input">
+    </div>
+    {% else %}
+    <div>
+      <label for="report-start" class="label">From</label>
+      <input id="report-start" name="start" type="date" value="{{ start|date:'Y-m-d' }}" class="input">
+    </div>
+    <div>
+      <label for="report-end" class="label">To</label>
+      <input id="report-end" name="end" type="date" value="{{ end|date:'Y-m-d' }}" class="input">
+    </div>
+    {% endif %}
+    <button type="submit" class="btn-secondary">Update</button>
+  </form>
+  {% endif %}
+
+  {% if report == "profit-loss" %}
+  <section class="surface" aria-label="Profit and loss">
+    <div class="grid gap-0 border-b border-divider sm:grid-cols-3">
+      <div class="p-4 sm:border-r sm:border-divider"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Revenue</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.revenue_total|money:workspace.currency }}</p></div>
+      <div class="p-4 sm:border-r sm:border-divider"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Expenses</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.expense_total|money:workspace.currency }}</p></div>
+      <div class="p-4"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Net profit</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.net_profit|money:workspace.currency }}</p></div>
+    </div>
+    <div class="grid gap-0 md:grid-cols-2">
+      <div class="border-b border-divider p-4 md:border-b-0 md:border-r">
+        <h2 class="panel-title">Revenue</h2>
+        <table class="table mt-2">
+          <thead><tr><th class="th">Account</th><th class="th text-right">Amount</th></tr></thead>
+          <tbody>
+            {% for line in data.revenue %}
+            <tr class="border-b border-divider last:border-0"><td class="td">{{ line.account_code }} · {{ line.account_name }}</td><td class="td money">{{ line.amount|money:workspace.currency }}</td></tr>
+            {% empty %}<tr><td colspan="2" class="td text-on-surface-muted">No revenue posted in this period.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4">
+        <h2 class="panel-title">Expenses</h2>
+        <table class="table mt-2">
+          <thead><tr><th class="th">Account</th><th class="th text-right">Amount</th></tr></thead>
+          <tbody>
+            {% for line in data.expense %}
+            <tr class="border-b border-divider last:border-0"><td class="td">{{ line.account_code }} · {{ line.account_name }}</td><td class="td money">{{ line.amount|money:workspace.currency }}</td></tr>
+            {% empty %}<tr><td colspan="2" class="td text-on-surface-muted">No expenses posted in this period.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% elif report == "trial-balance" %}
+  <section class="surface" aria-label="Trial balance">
+    <div class="border-b border-divider px-4 py-3">
+      <h2 class="panel-title">Trial balance</h2>
+      {% include "web/partials/_chip.html" with label=data.is_balanced|yesno:"Balanced,Out of balance" tone=data.is_balanced|yesno:"success,danger" %}
+    </div>
+    <table class="table">
+      <thead><tr><th class="th">Code</th><th class="th">Account</th><th class="th">Type</th><th class="th text-right">Debit</th><th class="th text-right">Credit</th><th class="th text-right">Balance</th></tr></thead>
+      <tbody>
+        {% for line in data.lines %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-mono text-body-small">{{ line.account_code }}</td>
+          <td class="td">{{ line.account_name }}</td>
+          <td class="td text-on-surface-muted">{{ line.account_type }}</td>
+          <td class="td money">{{ line.debit|money:workspace.currency }}</td>
+          <td class="td money">{{ line.credit|money:workspace.currency }}</td>
+          <td class="td money">{{ line.balance|money:workspace.currency }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="td text-center text-on-surface-muted">No posted ledger lines in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="border-t-2 border-divider font-semibold">
+          <td class="td" colspan="3">Totals</td>
+          <td class="td money">{{ data.total_debit|money:workspace.currency }}</td>
+          <td class="td money">{{ data.total_credit|money:workspace.currency }}</td>
+          <td class="td"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  {% elif report == "balance-sheet" %}
+  <section class="surface" aria-label="Balance sheet">
+    <div class="grid gap-0 lg:grid-cols-2">
+      <div class="border-b border-divider p-4 lg:border-b-0 lg:border-r">
+        <h2 class="panel-title">Assets</h2>
+        <table class="table mt-2">
+          <tbody>
+            {% for line in data.assets %}
+            <tr class="border-b border-divider last:border-0"><td class="td">{{ line.account_code }} · {{ line.account_name }}</td><td class="td money">{{ line.balance|money:workspace.currency }}</td></tr>
+            {% empty %}<tr><td class="td text-on-surface-muted">No asset balances.</td></tr>{% endfor %}
+          </tbody>
+          <tfoot><tr class="border-t-2 border-divider font-semibold"><td class="td">Total assets</td><td class="td money">{{ data.total_assets|money:workspace.currency }}</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="p-4">
+        <h2 class="panel-title">Liabilities</h2>
+        <table class="table mt-2">
+          <tbody>
+            {% for line in data.liabilities %}
+            <tr class="border-b border-divider last:border-0"><td class="td">{{ line.account_code }} · {{ line.account_name }}</td><td class="td money">{{ line.balance|money:workspace.currency }}</td></tr>
+            {% empty %}<tr><td class="td text-on-surface-muted">No liability balances.</td></tr>{% endfor %}
+          </tbody>
+          <tfoot><tr class="border-t-2 border-divider font-semibold"><td class="td">Total liabilities</td><td class="td money">{{ data.total_liabilities|money:workspace.currency }}</td></tr></tfoot>
+        </table>
+        <h2 class="panel-title mt-5">Equity</h2>
+        <table class="table mt-2">
+          <tbody>
+            {% for line in data.equity %}
+            <tr class="border-b border-divider last:border-0"><td class="td">{{ line.account_code }} · {{ line.account_name }}</td><td class="td money">{{ line.balance|money:workspace.currency }}</td></tr>
+            {% empty %}<tr><td class="td text-on-surface-muted">No equity balances.</td></tr>{% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-divider font-semibold"><td class="td">Total equity</td><td class="td money">{{ data.total_equity|money:workspace.currency }}</td></tr>
+            <tr class="font-semibold"><td class="td">Liabilities and equity</td><td class="td money">{{ data.total_liabilities_and_equity|money:workspace.currency }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% elif report == "cash-summary" %}
+  <section class="surface" aria-label="Cash summary">
+    <table class="table">
+      <thead><tr><th class="th">Account</th><th class="th text-right">Opening</th><th class="th text-right">Receipts</th><th class="th text-right">Payments</th><th class="th text-right">Net change</th><th class="th text-right">Closing</th></tr></thead>
+      <tbody>
+        {% for account in data.accounts %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{{ account.account_code }} · {{ account.account_name }}</td>
+          <td class="td money">{{ account.opening_balance|money:workspace.currency }}</td>
+          <td class="td money">{{ account.receipts|money:workspace.currency }}</td>
+          <td class="td money">{{ account.payments|money:workspace.currency }}</td>
+          <td class="td money">{{ account.net_change|money:workspace.currency }}</td>
+          <td class="td money">{{ account.closing_balance|money:workspace.currency }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="td text-center text-on-surface-muted">No cash movements in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="border-t-2 border-divider font-semibold">
+          <td class="td">Totals</td>
+          <td class="td"></td>
+          <td class="td money">{{ data.receipts_total|money:workspace.currency }}</td>
+          <td class="td money">{{ data.payments_total|money:workspace.currency }}</td>
+          <td class="td money">{{ data.net_change|money:workspace.currency }}</td>
+          <td class="td money">{{ data.closing_total|money:workspace.currency }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  {% elif report == "sales" %}
+  <section class="surface" aria-label="Daily sales">
+    <table class="table">
+      <thead><tr><th class="th">Date</th><th class="th text-right">Gross</th><th class="th text-right">Discounts</th><th class="th text-right">Tax</th><th class="th text-right">Net</th><th class="th text-right">Transactions</th></tr></thead>
+      <tbody>
+        {% for row in data.rows %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{{ row.date|date:"j M Y" }}</td>
+          <td class="td money">{{ row.gross|money:workspace.currency }}</td>
+          <td class="td money">{{ row.discounts|money:workspace.currency }}</td>
+          <td class="td money">{{ row.tax|money:workspace.currency }}</td>
+          <td class="td money">{{ row.net|money:workspace.currency }}</td>
+          <td class="td money">{{ row.transaction_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="td text-center text-on-surface-muted">No completed sales in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% elif report == "inventory" %}
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Units on hand</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.total_quantity_on_hand|qty }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Stock value</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.total_stock_value|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Low stock products</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.low_stock_count }}</p></div>
+  </div>
+  <section class="surface" aria-label="Stock by location">
+    <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Stock by location</h2></div>
+    <table class="table">
+      <thead><tr><th class="th">Location</th><th class="th">Product</th><th class="th text-right">Quantity</th><th class="th text-right">Value</th></tr></thead>
+      <tbody>
+        {% for row in data.by_location %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{{ row.location_name }}</td>
+          <td class="td">{{ row.product_name }}</td>
+          <td class="td money">{{ row.quantity_on_hand|qty }}</td>
+          <td class="td money">{{ row.stock_value|money:workspace.currency }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="td text-center text-on-surface-muted">No stock balances recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% if data.low_stock_products %}
+  <section class="surface" aria-label="Low stock products">
+    <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Low stock products</h2></div>
+    <table class="table">
+      <thead><tr><th class="th">Product</th><th class="th text-right">On hand</th><th class="th text-right">Reorder level</th></tr></thead>
+      <tbody>
+        {% for row in data.low_stock_products %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{{ row.product_name }}</td>
+          <td class="td money">{{ row.quantity_on_hand|qty }}</td>
+          <td class="td money">{{ row.reorder_level|qty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% elif report == "printing" %}
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Total jobs</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.total_jobs }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Completed in period</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.jobs_completed_in_range }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Average turnaround (hours)</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ data.average_turnaround_hours|floatformat:1 }}</p></div>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="surface" aria-label="Jobs by status">
+      <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Jobs by status</h2></div>
+      <table class="table">
+        <thead><tr><th class="th">Status</th><th class="th text-right">Count</th></tr></thead>
+        <tbody>
+          {% for key, value in data.by_status.items %}
+          <tr class="border-b border-divider last:border-0"><td class="td">{% include "web/partials/_chip.html" with label=key tone=key|status_tone %}</td><td class="td money">{{ value }}</td></tr>
+          {% empty %}<tr><td colspan="2" class="td text-center text-on-surface-muted">No jobs recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <section class="surface" aria-label="Jobs by priority">
+      <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Jobs by priority</h2></div>
+      <table class="table">
+        <thead><tr><th class="th">Priority</th><th class="th text-right">Count</th></tr></thead>
+        <tbody>
+          {% for key, value in data.by_priority.items %}
+          <tr class="border-b border-divider last:border-0"><td class="td">{{ key }}</td><td class="td money">{{ value }}</td></tr>
+          {% empty %}<tr><td colspan="2" class="td text-center text-on-surface-muted">No jobs recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

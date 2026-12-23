@@ -1,0 +1,128 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files (secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Package installer
+*.whl
+
+# Database
+*.sqlite3
+*.db
+*.sqlite
+
+# Logs
+*.log
+logs/
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Ruff
+.ruff_cache/
+
+# Pre-commit
+.pre-commit-config.yaml
+
+# Distribution / Packaging
+*.msi
+*.exe
+*.dmg
+*.pkg
+*.deb
+*.rpm
+*.appimage
+
+# Deployment
+deployment/**/*.key
+deployment/**/*.pem
+deployment/**/*.crt
+deployment/**/secrets/
+
+# Kivy
+.kivy/
+
+# Django
+*.pot
+*.mo
+
+# Local development
+local_settings.py
+local.py
+
+# Testing
+.tox/
+.coverage.*
+nosetests.xml
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Sphinx
+docs/_build/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+installer_*.log
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Editor backup
+*~
+.*.swp

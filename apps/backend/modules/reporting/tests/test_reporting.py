@@ -107,6 +107,50 @@ def test_inventory_summary_flags_low_stock():
 
 
 @pytest.mark.django_db
+def test_inventory_summary_low_stock_skips_untracked_products():
+    business, _, owner = bootstrap_business(
+        business_name="InvUntracked", owner_username="irt_owner", owner_password="pw"
+    )
+    branch, location, product, _ = _seed(business, owner)
+    from modules.inventory.models import StockBalance
+    from modules.inventory.services import record_movement
+    from modules.products.models import Product
+    from modules.reporting.selectors import inventory_summary
+
+    untracked = Product.objects.create(
+        business=business,
+        sku="PEN-002",
+        name="Loose Pen",
+        selling_price=Decimal("2.00"),
+        purchase_cost=Decimal("1.00"),
+        track_inventory=False,
+        reorder_level=Decimal("0"),
+    )
+    StockBalance.objects.create(
+        business=business,
+        product=untracked,
+        stock_location=location,
+        quantity_on_hand=Decimal("5"),
+        quantity_reserved=Decimal("0"),
+        quantity_available=Decimal("5"),
+    )
+    record_movement(
+        business=business,
+        product=product,
+        location=location,
+        movement_type="write_off",
+        quantity=Decimal("6"),
+        reason="damage",
+        performed_by=owner,
+    )
+    summary = inventory_summary(business)
+    # Only the tracked product below its reorder level is reported; the
+    # untracked product (reorder level 0) is not flagged as low stock.
+    assert summary["low_stock_count"] == 1
+    assert summary["low_stock_products"][0]["product_name"] == "Ballpoint Pen"
+
+
+@pytest.mark.django_db
 def test_printing_jobs_report_and_turnaround():
     business, _, owner = bootstrap_business(
         business_name="PRepCo", owner_username="pr_owner", owner_password="pw"

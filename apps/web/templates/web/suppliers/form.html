@@ -1,0 +1,48 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if supplier %}Edit supplier{% else %}Add supplier{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Keep contact and payment terms up to date for purchasing.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="name" class="label">Supplier name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{% firstof form.name supplier.name '' %}">
+      </div>
+      <div>
+        <label for="contact_person" class="label">Contact person</label>
+        <input id="contact_person" name="contact_person" class="input" value="{% firstof form.contact_person supplier.contact_person '' %}">
+      </div>
+      <div>
+        <label for="phone_number" class="label">Phone</label>
+        <input id="phone_number" name="phone_number" type="tel" class="input" value="{% firstof form.phone_number supplier.phone_number '' %}">
+      </div>
+      <div>
+        <label for="email" class="label">Email</label>
+        <input id="email" name="email" type="email" class="input" value="{% firstof form.email supplier.email '' %}">
+      </div>
+      <div>
+        <label for="payment_terms" class="label">Payment terms</label>
+        <input id="payment_terms" name="payment_terms" class="input" value="{% firstof form.payment_terms supplier.payment_terms '' %}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="address" class="label">Address</label>
+      <textarea id="address" name="address" class="textarea">{% firstof form.address supplier.address '' %}</textarea>
+    </div>
+    <div class="mt-4">
+      <label for="notes" class="label">Notes</label>
+      <textarea id="notes" name="notes" class="textarea">{% firstof form.notes supplier.notes '' %}</textarea>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">{% if supplier %}Save changes{% else %}Add supplier{% endif %}</button>
+      <a href="{% if supplier %}{% url 'web:supplier_detail' supplier.pk %}{% else %}{% url 'web:suppliers' %}{% endif %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

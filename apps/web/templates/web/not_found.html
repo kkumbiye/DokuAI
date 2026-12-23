@@ -1,0 +1,10 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<section class="mx-auto max-w-xl rounded-lg bg-surface-0 p-6 shadow-card" aria-labelledby="notfound-heading">
+  <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Not found</p>
+  <h1 id="notfound-heading" class="mt-1 text-title font-semibold text-on-surface">{{ page_title }}</h1>
+  <p class="mt-2 text-body text-on-surface-muted">The record you asked for is not available. It may have been removed or belong to another business.</p>
+  {% if back_url %}<a href="{{ back_url }}" class="btn-primary mt-5">Go back</a>{% endif %}
+</section>
+{% endblock %}

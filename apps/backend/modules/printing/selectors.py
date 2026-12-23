@@ -73,8 +73,7 @@ def job_board_summary(business):
 
 def turnaround_summary(business, *, start_date=None, end_date=None):
     """Counts and average turnaround for completed jobs (avg returned as hours)."""
-    from django.db.models import F
-    from django.db.models.functions import Avg
+    from django.db.models import Avg, F
 
     queryset = PrintingJob.objects.filter(
         business=business, job_status=JobStatus.COMPLETED,

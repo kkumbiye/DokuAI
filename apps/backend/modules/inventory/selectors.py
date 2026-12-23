@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.core.exceptions import FieldError
-from django.db.models import F, Q, Sum
+from django.db.models import Q, Sum
 
 from doku_platform.api.exceptions import DokuAPIError, ErrorCode
 from doku_platform.core.money import as_str, money
@@ -40,13 +40,6 @@ def _apply_search(queryset, search):
         return queryset.filter(product__name__icontains=search)
 
 
-def _apply_low_stock(queryset):
-    return queryset.filter(
-        product__track_inventory=True,
-        quantity_available__lte=F("product__reorder_level"),
-    )
-
-
 def stock_balances_for(business, location=None, search=None, product=None, low_stock=False):
     """Balances for a business, optionally narrowed by location/product/search."""
     queryset = StockBalance.objects.filter(business_id=_business_id(business)).select_related(
@@ -58,7 +51,9 @@ def stock_balances_for(business, location=None, search=None, product=None, low_s
         queryset = queryset.filter(product_id=getattr(product, "pk", product))
     queryset = _apply_search(queryset, search)
     if low_stock:
-        queryset = _apply_low_stock(queryset)
+        low_products = low_stock_products(business, location=location)
+        low_ids = [product.pk for product in low_products]
+        queryset = queryset.filter(product_id__in=low_ids)
     return queryset.order_by("stock_location__location_code", "product__name")
 
 
@@ -89,22 +84,39 @@ def movements_for(
     return queryset.order_by("-created_at")
 
 
-def low_stock_products(business, location=None):
-    """Products tracked in inventory whose available quantity is at/below reorder level."""
-    from modules.products.models import Product
+def low_stock_products(business, location=None) -> list:
+    """Products tracked in inventory whose total on-hand quantity is at or below their reorder level.
 
+    A reorder level of zero means inventory is not tracked for the product and
+    is never reported as low stock.  Products with balances in several
+    locations are compared by their aggregate on-hand quantity, so the result
+    is de-duplicated per product.
+    """
     business_id = _business_id(business)
-    queryset = Product.objects.filter(
-        business_id=business_id,
-        track_inventory=True,
-        stock_balances__business_id=business_id,
-        stock_balances__quantity_available__lte=F("reorder_level"),
-    )
+    balances = StockBalance.objects.filter(business_id=business_id).select_related("product")
     if location:
-        queryset = queryset.filter(
-            stock_balances__stock_location_id=getattr(location, "pk", location)
-        )
-    return queryset.distinct().order_by("name")
+        balances = balances.filter(stock_location_id=getattr(location, "pk", location))
+    on_hand: dict = {}
+    reorder_by_product: dict = {}
+    product_by_id: dict = {}
+    for balance in balances:
+        product = balance.product
+        if product is None or product.pk is None or not product.track_inventory:
+            continue
+        if product.pk not in on_hand:
+            on_hand[product.pk] = Decimal("0")
+            reorder_by_product[product.pk] = product.reorder_level
+            product_by_id[product.pk] = product
+        on_hand[product.pk] += balance.quantity_on_hand
+    low_products: list = []
+    for product_id, quantity in on_hand.items():
+        reorder_level = reorder_by_product.get(product_id)
+        if reorder_level is None or reorder_level <= 0:
+            continue
+        if quantity > reorder_level:
+            continue
+        low_products.append(product_by_id[product_id])
+    return low_products
 
 
 def stock_locations_for(business, branch=None, include_inactive=False):

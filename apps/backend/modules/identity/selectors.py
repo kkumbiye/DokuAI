@@ -80,5 +80,9 @@ def branch_choices(business_id):
     )
 
 
+def list_permissions():
+    return Permission.objects.all().order_by("module", "code")
+
+
 def businesses_for_user(user):
     return Business.objects.filter(memberships__user=user, memberships__status="active").distinct()

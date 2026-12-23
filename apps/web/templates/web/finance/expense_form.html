@@ -1,0 +1,49 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">Record expense</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Expenses are saved as drafts unless you mark them paid now.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="category_account" class="label">Expense account <span aria-hidden="true">*</span></label>
+        <select id="category_account" name="category_account" class="input" required>
+          <option value="">Choose an account</option>
+          {% for account in accounts %}
+          <option value="{{ account.pk }}" {% if form.category_account == account.pk|stringformat:"s" %}selected{% endif %}>{{ account.account_code }} · {{ account.account_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="expense_date" class="label">Expense date <span aria-hidden="true">*</span></label>
+        <input id="expense_date" name="expense_date" type="date" class="input" required value="{{ form.expense_date|default:'' }}">
+      </div>
+      <div>
+        <label for="amount" class="label">Amount <span aria-hidden="true">*</span></label>
+        <input id="amount" name="amount" inputmode="decimal" class="input" required value="{{ form.amount|default:'' }}">
+      </div>
+      <div>
+        <label for="payment_reference" class="label">Payment reference</label>
+        <input id="payment_reference" name="payment_reference" class="input" value="{{ form.payment_reference|default:'' }}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="description" class="label">Description <span aria-hidden="true">*</span></label>
+      <input id="description" name="description" class="input" required value="{{ form.description|default:'' }}">
+    </div>
+    <div class="mt-4 flex items-center gap-2">
+      <input id="mark_paid" name="mark_paid" type="checkbox" class="h-4 w-4" {% if form.mark_paid == 'on' %}checked{% endif %}>
+      <label for="mark_paid" class="text-body text-on-surface">Submit and pay now</label>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Record expense</button>
+      <a href="{% url 'web:expenses' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Inventory</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Stock on hand across locations, valued at cost.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"inventory.view" %}<a href="{% url 'web:inventory_movements' %}" class="btn-secondary">Movements</a>{% endif %}
+      {% if workspace|can:"inventory.view" %}<a href="{% url 'web:inventory_adjustments' %}" class="btn-secondary">Adjustments</a>{% endif %}
+      {% if workspace|can:"inventory.receive" %}<a href="{% url 'web:inventory_receive' %}" class="btn-primary">Receive stock</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Stock value</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_cost_value|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Units on hand</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_units|qty }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Products tracked</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.product_count }}</p></div>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-3" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="inventory-q" class="label">Search stock</label>
+      <input id="inventory-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Product name or SKU">
+    </div>
+    <div class="min-w-44">
+      <label for="inventory-location" class="label">Location</label>
+      <select id="inventory-location" name="location" class="input">
+        <option value="">All locations</option>
+        {% for location in locations %}
+        <option value="{{ location.pk }}" {% if selected_location and selected_location.pk == location.pk %}selected{% endif %}>{{ location.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex items-center gap-2 pb-3">
+      <input id="inventory-low" name="low" value="1" type="checkbox" class="h-4 w-4" {% if low_only %}checked{% endif %}>
+      <label for="inventory-low" class="text-body text-on-surface">Low stock only</label>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Stock balances">
+    {% if balances %}
+    <table class="table">
+      <thead>
+        <tr><th class="th">Product</th><th class="th">Location</th><th class="th text-right">On hand</th><th class="th text-right">Reserved</th><th class="th text-right">Available</th></tr>
+      </thead>
+      <tbody>
+        {% for balance in balances %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:product_detail' balance.product.pk %}" class="link">{{ balance.product.name }}</a><span class="ml-2 font-mono text-caption text-on-surface-subtle">{{ balance.product.sku }}</span></td>
+          <td class="td text-on-surface-muted">{{ balance.stock_location.name }}</td>
+          <td class="td money">{{ balance.quantity_on_hand|qty }}</td>
+          <td class="td money">{{ balance.quantity_reserved|qty }}</td>
+          <td class="td money">{{ balance.quantity_available|qty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No stock balances found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filters or record a stock receipt.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

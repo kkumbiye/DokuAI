@@ -1,6 +1,8 @@
 # Doku V1 Desktop — UI Execution Plan
 
-Source: digest of all 33 specs in `DokuAI_App_DesignDocumentation/` (read 2026-11-15), mapped against the built backend (20 Django modules) and the current desktop screens (login, shell, basic dashboard, 4 tables, POS terminal + checkout).
+Source: digest of all 33 specs in `docs/specifications/design/DokuAI_App_DesignDocumentation/` (read 2026-11-15), mapped against the built backend (20 Django modules) and the current desktop screens (login, shell, basic dashboard, 4 tables, POS terminal + checkout).
+
+> **Web-first note (22 Dec 2026):** Doku V1 is now web-first (see `docs/decisions/ADR-052-web-first-local-browser-client.md`). This plan was written for the KivyMD desktop client; treat its Kivy-specific items as the later port target and build the web client (`apps/web`) first from `docs/architecture/WEB_CLIENT_ARCHITECTURE.md`.
 
 Working rule: **one component per designer task**, verified (ruff + headless import + live contract test) before the next starts.
 

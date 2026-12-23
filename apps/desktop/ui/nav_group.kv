@@ -1,0 +1,41 @@
+#: import dp kivy.metrics.dp
+#: import doku_tokens doku_ui.tokens
+
+# Reusable template: a collapsible group of navigation destinations.
+# The header toggles root.expanded; the body collapses to zero height and is
+# disabled so hidden rows cannot be clicked.  Rows are added to ids.body by
+# MainScreen.build_navigation().
+
+<NavGroup>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: dp(2)
+
+    MDButton:
+        id: header
+        style: "text"
+        size_hint_y: None
+        height: dp(34) if not root.compact else 0
+        opacity: 0 if root.compact else 1
+        disabled: root.compact
+        on_press: root.toggle()
+        MDButtonIcon:
+            icon: "chevron-down" if root.expanded else "chevron-right"
+            theme_icon_color: "Custom"
+            icon_color: doku_tokens.COLORS.on_nav_muted
+        MDButtonText:
+            text: root.title
+            bold: True
+            font_size: "10sp"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_nav_muted
+
+    MDBoxLayout:
+        id: body
+        orientation: "vertical"
+        size_hint_y: None
+        height: self.minimum_height if (root.expanded or root.compact) else 0
+        opacity: 1 if (root.expanded or root.compact) else 0
+        disabled: not (root.expanded or root.compact)
+        spacing: dp(2)

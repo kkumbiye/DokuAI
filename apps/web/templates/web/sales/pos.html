@@ -1,0 +1,134 @@
+{% extends "web/base_app.html" %}
+{% load static web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Point of Sale</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Choose items, take payment and issue a receipt.</p>
+    </div>
+    <a href="{% url 'web:sales' %}" class="btn-secondary">Sales history</a>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="surface" aria-labelledby="catalogue-heading">
+      <div class="border-b border-divider p-4">
+        <h2 id="catalogue-heading" class="panel-title">Catalogue</h2>
+        <form method="get" class="mt-2 flex items-end gap-2" role="search">
+          <div class="flex-1">
+            <label for="pos-q" class="label">Find a product or service</label>
+            <input id="pos-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Name or code">
+          </div>
+          <button type="submit" class="btn-secondary">Search</button>
+        </form>
+      </div>
+      <div class="max-h-[32rem] overflow-y-auto">
+        {% if products %}
+        <table class="table">
+          <thead><tr><th class="th">Product</th><th class="th text-right">Price</th><th class="th text-right">Add</th></tr></thead>
+          <tbody>
+            {% for product in products %}
+            <tr class="border-b border-divider last:border-0">
+              <td class="td"><p class="font-medium">{{ product.name }}</p><p class="font-mono text-caption text-on-surface-subtle">{{ product.sku }}</p></td>
+              <td class="td money">{{ product.selling_price|money:product.currency_code }}</td>
+              <td class="td text-right">
+                <button type="button" class="btn-secondary btn-sm" data-add-item data-kind="product" data-id="{{ product.pk }}" data-name="{{ product.name }}" data-price="{{ product.selling_price }}">Add</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+        {% if services %}
+        <table class="table">
+          <thead><tr><th class="th">Service</th><th class="th text-right">Price</th><th class="th text-right">Add</th></tr></thead>
+          <tbody>
+            {% for service in services %}
+            <tr class="border-b border-divider last:border-0">
+              <td class="td"><p class="font-medium">{{ service.name }}</p><p class="font-mono text-caption text-on-surface-subtle">{{ service.service_code }}</p></td>
+              <td class="td money">{{ service.standard_price|money:service.currency_code }}</td>
+              <td class="td text-right">
+                <button type="button" class="btn-secondary btn-sm" data-add-item data-kind="service" data-id="{{ service.pk }}" data-name="{{ service.name }}" data-price="{{ service.standard_price }}">Add</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+        {% if not products and not services %}
+        <p class="p-4 text-body text-on-surface-muted">No products or services match this search.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cart-heading">
+      <h2 id="cart-heading" class="panel-title">Sale</h2>
+      <form id="pos-form" method="post" action="{% url 'web:pos_checkout' %}" data-currency="{{ workspace.currency }}" class="mt-3">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="pos-customer" class="label">Customer</label>
+          <select id="pos-customer" name="customer" class="input">
+            <option value="">Walk-in customer</option>
+            {% for customer in customers %}
+            <option value="{{ customer.pk }}">{{ customer.display_name }}{% if customer.credit_enabled %} · credit account{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="overflow-x-auto rounded-md border border-divider">
+          <table class="table">
+            <thead><tr><th class="th">Item</th><th class="th">Qty</th><th class="th text-right">Price</th><th class="th"></th></tr></thead>
+            <tbody id="pos-lines">
+              <tr data-line-row data-price="0" class="hidden">
+                <td class="td">Manual product</td>
+                <td class="td"><input name="line_quantity" type="number" min="0.01" step="0.01" value="1" class="input h-10 w-20" aria-label="Quantity"></td>
+                <td class="td"></td>
+                <td class="td"></td>
+                <input type="hidden" name="line_kind" value="product">
+                <td class="hidden p-0">
+                  <select name="line_id" aria-label="Product">
+                    <option value="">Choose a product</option>
+                    {% for product in products %}<option value="{{ product.pk }}">{{ product.name }}</option>{% endfor %}
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="pos-empty" class="mt-2 text-body-small text-on-surface-muted">Add items from the catalogue to build the sale.</p>
+        <div class="mt-3 flex items-center justify-between border-t border-divider pt-3">
+          <span class="text-body font-semibold text-on-surface">Total</span>
+          <span id="pos-total" class="font-mono text-subtitle font-semibold text-on-surface">{{ workspace.currency }} 0.00</span>
+        </div>
+
+        <fieldset class="mt-4">
+          <legend class="label">Payment method</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex h-11 items-center gap-2 rounded-md border border-outline px-3 text-body"><input type="radio" name="payment_method" value="Cash" checked> Cash</label>
+            <label class="flex h-11 items-center gap-2 rounded-md border border-outline px-3 text-body"><input type="radio" name="payment_method" value="EFTPOS"> EFTPOS</label>
+            <label class="flex h-11 items-center gap-2 rounded-md border border-outline px-3 text-body"><input type="radio" name="payment_method" value="Bank Transfer"> Bank Transfer</label>
+            <label class="flex h-11 items-center gap-2 rounded-md border border-outline px-3 text-body"><input type="radio" name="payment_method" value="Digital"> Digital</label>
+            <label class="flex h-11 items-center gap-2 rounded-md border border-outline px-3 text-body"><input type="radio" name="payment_method" value="Customer account"> Customer account</label>
+          </div>
+        </fieldset>
+
+        <div class="mt-3">
+          <label for="pos-received" class="label">Amount received (cash)</label>
+          <input id="pos-received" name="amount_received" inputmode="decimal" class="input">
+          <p class="mt-1 text-body-small text-on-surface-muted">Change due is calculated from the sale total.</p>
+        </div>
+        <div class="mt-3">
+          <label for="pos-notes" class="label">Notes</label>
+          <input id="pos-notes" name="notes" class="input">
+        </div>
+        <button type="submit" class="btn-primary mt-4 w-full">Complete sale</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'web/js/pos.js' %}" defer></script>
+{% endblock %}

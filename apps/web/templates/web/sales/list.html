@@ -1,0 +1,54 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Sales</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Completed sales, payment status and receipts.</p>
+    </div>
+    {% if workspace|can:"sales.create" %}<a href="{% url 'web:pos' %}" class="btn-primary">New sale</a>{% endif %}
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="sales-q" class="label">Search sales</label>
+      <input id="sales-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Sale number or customer">
+    </div>
+    <div class="min-w-40">
+      <label for="sales-status" class="label">Status</label>
+      <select id="sales-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Draft" {% if status == "Draft" %}selected{% endif %}>Draft</option>
+        <option value="Pending Payment" {% if status == "Pending Payment" %}selected{% endif %}>Pending Payment</option>
+        <option value="Completed" {% if status == "Completed" %}selected{% endif %}>Completed</option>
+        <option value="Partially Refunded" {% if status == "Partially Refunded" %}selected{% endif %}>Partially Refunded</option>
+        <option value="Refunded" {% if status == "Refunded" %}selected{% endif %}>Refunded</option>
+        <option value="Cancelled" {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Sales">
+    {% if sales %}
+    <table class="table">
+      <thead><tr><th class="th">Sale</th><th class="th">Date</th><th class="th">Customer</th><th class="th text-right">Total</th><th class="th">Payment</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for sale in sales %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:sale_detail' sale.pk %}" class="link font-mono">{{ sale.sale_number }}</a></td>
+          <td class="td whitespace-nowrap">{{ sale.sale_date|date:"j M Y" }}</td>
+          <td class="td">{{ sale.customer.display_name|default:"Walk-in" }}</td>
+          <td class="td money">{{ sale.grand_total|money:sale.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=sale.payment_status tone=sale.payment_status|status_tone %}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=sale.sale_status tone=sale.sale_status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No sales found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filters or make a new sale.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Stock movements</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Append-only record of receipts, sales and adjustments.</p>
+    </div>
+    <a href="{% url 'web:inventory' %}" class="btn-secondary">Back to inventory</a>
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-44">
+      <label for="movement-location" class="label">Location</label>
+      <select id="movement-location" name="location" class="input">
+        <option value="">All locations</option>
+        {% for location in locations %}
+        <option value="{{ location.pk }}" {% if selected_location and selected_location.pk == location.pk %}selected{% endif %}>{{ location.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Stock movements">
+    {% if movements %}
+    <table class="table">
+      <thead><tr><th class="th">Date</th><th class="th">Product</th><th class="th">Location</th><th class="th">Type</th><th class="th text-right">Quantity</th><th class="th">Reason</th></tr></thead>
+      <tbody>
+        {% for movement in movements %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td whitespace-nowrap">{{ movement.created_at|date:"j M Y H:i" }}</td>
+          <td class="td">{{ movement.product.name }}</td>
+          <td class="td text-on-surface-muted">{{ movement.stock_location.name }}</td>
+          <td class="td">{{ movement.movement_type }}</td>
+          <td class="td money">{{ movement.quantity|qty }}</td>
+          <td class="td text-on-surface-muted">{{ movement.reason|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No stock movements recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

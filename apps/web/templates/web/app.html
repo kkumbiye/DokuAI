@@ -1,0 +1,199 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+{% if not workspace %}
+<section class="mx-auto max-w-xl rounded-lg bg-surface-0 p-6 shadow-card" aria-labelledby="workspace-heading">
+  <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Command Centre</p>
+  <h1 id="workspace-heading" class="mt-1 text-title font-semibold text-on-surface">Welcome, {{ user.display_name }}</h1>
+  <p class="mt-2 text-body text-on-surface-muted">
+    Your account is not assigned to a business workspace yet. Ask a business owner or administrator to add you to a business, or create your own business workspace.
+  </p>
+  <a href="{% url 'web:setup' %}" class="btn-primary mt-4">Set up a business</a>
+</section>
+{% else %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 id="workspace-heading" class="text-title font-semibold text-on-surface">Welcome back, {{ user.display_name }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Here is what is happening across {{ business.name }} today, {{ today|date:"j F Y" }}.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"sales.create" %}<a href="{% url 'web:pos' %}" class="inline-flex h-11 items-center rounded-md bg-primary px-4 text-body font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">New sale</a>{% endif %}
+      {% if workspace|can:"orders.create" %}<a href="{% url 'web:order_new' %}" class="inline-flex h-11 items-center rounded-md border border-outline bg-surface-0 px-4 text-body font-semibold text-on-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">New order</a>{% endif %}
+      {% if workspace|can:"printing.create" %}<a href="{% url 'web:printing_new' %}" class="inline-flex h-11 items-center rounded-md border border-outline bg-surface-0 px-4 text-body font-semibold text-on-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">New printing job</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 xl:grid-cols-3">
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card" aria-labelledby="identity-heading">
+      <h2 id="identity-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Business identity</h2>
+      <p class="mt-2 text-heading font-semibold text-on-surface">{{ business.name }}</p>
+      <dl class="mt-3 flex flex-col gap-1.5 text-body">
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Profile</dt><dd class="text-right font-medium text-on-surface">{{ business.get_business_profile_display }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Signed in as</dt><dd class="text-right font-medium text-on-surface">{{ user.display_name }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Date</dt><dd class="text-right font-medium text-on-surface">{{ today|date:"j M Y" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">System status</dt><dd class="text-right"><span class="inline-flex items-center gap-1.5 font-medium text-success"><span class="size-2 rounded-full bg-success" aria-hidden="true"></span>Connected</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card xl:col-span-2" aria-labelledby="performance-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="performance-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Business performance</h2>
+        <span class="text-caption text-on-surface-subtle">Today, {{ today|date:"j M Y" }} · Month to date</span>
+      </div>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <a href="{% url 'web:sales' %}" class="rounded-lg border border-divider p-3 transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Today's sales</p>
+          <p class="mt-1 font-mono text-subtitle font-semibold text-on-surface">{{ today_sales|money:workspace.currency }}</p>
+          <p class="mt-0.5 text-caption text-on-surface-subtle">Month: {{ overview.month_revenue|money:workspace.currency }}</p>
+        </a>
+        <div class="rounded-lg border border-divider p-3">
+          <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Sales recorded</p>
+          <p class="mt-1 font-mono text-subtitle font-semibold text-on-surface">{{ today_sale_count }}</p>
+          <p class="mt-0.5 text-caption text-on-surface-subtle">Completed today</p>
+        </div>
+        <div class="rounded-lg border border-divider p-3">
+          <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Recorded expenses</p>
+          <p class="mt-1 font-mono text-subtitle font-semibold text-on-surface">{{ today_expenses|money:workspace.currency }}</p>
+          <p class="mt-0.5 text-caption text-on-surface-subtle">Month: {{ overview.month_expenses|money:workspace.currency }}</p>
+        </div>
+        <a href="{% url 'web:finance' %}" class="rounded-lg border border-divider p-3 transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <p class="text-overline uppercase tracking-wide text-on-surface-subtle">Cash position</p>
+          <p class="mt-1 font-mono text-subtitle font-semibold text-on-surface">{{ overview.cash_position|money:workspace.currency }}</p>
+          <p class="mt-0.5 text-caption text-on-surface-subtle">As of {{ overview.as_of }}</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card" aria-labelledby="operations-heading">
+      <h2 id="operations-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Operational overview</h2>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <a href="{% url 'web:orders' %}" class="rounded-lg border border-divider p-3 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <p class="text-caption text-on-surface-muted">Active orders</p>
+          <p class="mt-1 text-title font-semibold text-on-surface">{{ active_orders }}</p>
+        </a>
+        <a href="{% url 'web:printing' %}" class="rounded-lg border border-divider p-3 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <p class="text-caption text-on-surface-muted">Active printing jobs</p>
+          <p class="mt-1 text-title font-semibold text-on-surface">{{ active_jobs }}</p>
+        </a>
+        <div class="rounded-lg border border-divider p-3">
+          <p class="text-caption text-on-surface-muted">Pending work</p>
+          <p class="mt-1 text-title font-semibold text-on-surface">{{ pending_work }}</p>
+        </div>
+        <div class="rounded-lg border border-divider p-3">
+          <p class="text-caption text-on-surface-muted">Completed jobs</p>
+          <p class="mt-1 text-title font-semibold text-on-surface">{{ completed_jobs }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card" aria-labelledby="inventory-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="inventory-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Inventory attention</h2>
+        <a href="{% url 'web:inventory' %}" class="text-body-small font-semibold text-primary hover:text-primary-hover">View stock</a>
+      </div>
+      {% if low_stock %}
+      <ul class="mt-3 flex flex-col divide-y divide-divider">
+        {% for product in low_stock|slice:":5" %}
+        <li class="flex items-center justify-between gap-2 py-2">
+          <a href="{% url 'web:product_detail' product.pk %}" class="min-w-0 truncate text-body font-medium text-on-surface hover:text-primary">{{ product.name }}</a>
+          {% include "web/partials/_chip.html" with label="Low stock" tone="warning" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-body text-on-surface-muted">No products are below their reorder level.</p>
+      {% endif %}
+      {% if recent_adjustments %}
+      <p class="mt-3 text-caption font-semibold uppercase tracking-wide text-on-surface-subtle">Recent adjustments</p>
+      <ul class="mt-1 flex flex-col gap-1 text-body-small text-on-surface-muted">
+        {% for adjustment in recent_adjustments %}
+        <li class="flex justify-between gap-2"><span class="truncate">{{ adjustment.adjustment_number }} · {{ adjustment.stock_location.name }}</span><span>{{ adjustment.status }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card" aria-labelledby="printing-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="printing-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Printing jobs</h2>
+        <a href="{% url 'web:printing' %}" class="text-body-small font-semibold text-primary hover:text-primary-hover">Open board</a>
+      </div>
+      {% if job_board %}
+      <ul class="mt-3 flex flex-col divide-y divide-divider">
+        {% for status, count in job_board.items %}
+        <li class="flex items-center justify-between gap-2 py-2">
+          <span class="text-body text-on-surface">{{ status }}</span>
+          {% include "web/partials/_chip.html" with label=count tone="" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-body text-on-surface-muted">No printing jobs have been recorded yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card" aria-labelledby="financial-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="financial-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Financial attention</h2>
+        <a href="{% url 'web:finance' %}" class="text-body-small font-semibold text-primary hover:text-primary-hover">Finance overview</a>
+      </div>
+      <dl class="mt-3 flex flex-col gap-2 text-body">
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Customer balances</dt><dd class="font-mono font-semibold text-on-surface">{{ overview.receivables_total|money:workspace.currency }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Supplier balances</dt><dd class="font-mono font-semibold text-on-surface">{{ overview.payables_total|money:workspace.currency }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Overdue receivables</dt><dd class="font-mono font-semibold text-on-surface">{{ overview.overdue_receivables|money:workspace.currency }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Pending finance approvals</dt><dd class="font-semibold text-on-surface">{{ overview.pending_approvals }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="rounded-lg bg-surface-0 p-5 shadow-card xl:col-span-2" aria-labelledby="activity-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="activity-heading" class="text-body font-semibold uppercase tracking-wide text-on-surface-subtle">Notifications and tasks</h2>
+        <a href="{% url 'web:notifications' %}" class="text-body-small font-semibold text-primary hover:text-primary-hover">All notifications</a>
+      </div>
+      <div class="mt-3 grid gap-4 md:grid-cols-2">
+        <div>
+          <p class="text-caption font-semibold uppercase tracking-wide text-on-surface-subtle">Recent notifications</p>
+          {% if notifications %}
+          <ul class="mt-1 flex flex-col divide-y divide-divider">
+            {% for notification in notifications %}
+            <li class="py-2">
+              <p class="text-body font-medium text-on-surface">{{ notification.title }}</p>
+              <p class="text-caption text-on-surface-subtle">{{ notification.created_at|date:"j M Y H:i" }}{% if not notification.is_read %} · Unread{% endif %}</p>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="mt-1 text-body text-on-surface-muted">You are all caught up.</p>
+          {% endif %}
+        </div>
+        <div>
+          <p class="text-caption font-semibold uppercase tracking-wide text-on-surface-subtle">Open tasks</p>
+          {% if open_tasks %}
+          <ul class="mt-1 flex flex-col divide-y divide-divider">
+            {% for task in open_tasks %}
+            <li class="flex items-start justify-between gap-2 py-2">
+              <div class="min-w-0">
+                <p class="text-body font-medium text-on-surface">{{ task.title }}</p>
+                <p class="text-caption text-on-surface-subtle">{{ task.get_priority_display }} priority{% if task.due_date %} · due {{ task.due_date|date:"j M Y" }}{% endif %}</p>
+              </div>
+              {% if workspace|can:"administration.update" %}
+              <form method="post" action="{% url 'web:task_complete' task.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex h-9 items-center rounded-md border border-outline px-2.5 text-caption font-semibold text-on-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Complete</button>
+              </form>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="mt-1 text-body text-on-surface-muted">No open tasks.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

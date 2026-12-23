@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from doku_platform.api.exceptions import DokuAPIError, ErrorCode
 from modules.finance import selectors, services
@@ -124,7 +125,8 @@ def test_reversing_creates_a_mirrored_journal(business):
     # The original amounts are untouched, and the pair nets to zero.
     original = journal.lines.get(account__account_code="1100")
     assert original.debit_amount == Decimal("240.00")
-    trial = selectors.trial_balance(business, date(2026, 11, 1), date(2026, 11, 30))
+    # Reversal is dated at post time (today); use a range that covers both entries.
+    trial = selectors.trial_balance(business, date(2026, 11, 1), timezone.localdate())
     assert trial["total_debit"] == "480.00"
     assert trial["total_credit"] == "480.00"
     assert trial["is_balanced"] is True

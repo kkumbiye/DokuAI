@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doku — Harbour</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+    display: flex;
+    background: #F6F8FA;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+  .brand {
+    width: 42%;
+    background: #17263B;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    overflow: hidden;
+  }
+  .wordmark {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    line-height: 1;
+    display: inline-flex;
+  }
+  .wordmark .letter { display: inline-block; }
+  .rule {
+    width: 64px;
+    height: 3px;
+    background: #2DD4BF;
+    margin-top: 18px;
+    transform-origin: center;
+  }
+
+  .form-side { width: 58%; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .card {
+    width: 420px; background: #FFFFFF; border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+    padding: 24px 24px 20px;
+  }
+  h1 { font-size: 24px; line-height: 1.33; font-weight: 600; }
+  .sub { font-size: 14px; color: #64748B; margin: 4px 0 24px; }
+  .field { margin-bottom: 16px; }
+  .label { font-size: 13px; font-weight: 600; color: #0F172A; margin-bottom: 6px; }
+  .req { color: #DC2626; }
+  .input {
+    position: relative; height: 56px; border: 1px solid #CBD5E1; border-radius: 8px;
+    background: #FFFFFF; display: flex; align-items: center; padding: 0 14px;
+  }
+  .input svg { flex: 0 0 auto; margin-right: 10px; }
+  .input input {
+    border: 0; outline: 0; width: 100%; font-size: 16px; font-family: inherit;
+    color: #0F172A; background: transparent;
+  }
+  .input input::placeholder { color: #94A3B8; }
+  .eye { position: absolute; right: 14px; display: flex; }
+  .btn {
+    height: 48px; width: 100%; border: 0; border-radius: 8px; background: #2563EB;
+    color: #FFFFFF; font-size: 14px; font-weight: 600; font-family: inherit;
+    margin-top: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .status { display: flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 12px; color: #64748B; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #15803D; }
+</style>
+</head>
+<body>
+  <aside class="brand">
+    <h1 class="wordmark">Doku</h1>
+    <div class="rule" aria-hidden="true"></div>
+  </aside>
+
+  <main class="form-side">
+    <div class="card">
+      <h1>Sign in</h1>
+      <div class="sub">Use your Doku account to continue.</div>
+
+      <div class="field">
+        <div class="label">Username <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input placeholder="e.g. owner">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">Password <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input type="password" value="demo-password">
+          <span class="eye">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn">Sign in</button>
+
+      <div class="status"><span class="dot"></span> Local backend connected</div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+      const wordmark = document.querySelector('.wordmark');
+      const rule = document.querySelector('.rule');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const text = wordmark.textContent.trim();
+      wordmark.setAttribute('aria-label', text);
+      wordmark.textContent = '';
+
+      const letters = Array.from(text, (char) => {
+        const span = document.createElement('span');
+        span.className = 'letter';
+        span.textContent = char;
+        span.setAttribute('aria-hidden', 'true');
+        wordmark.appendChild(span);
+        return span;
+      });
+
+      const letterKeyframes = reduced
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: 'translateY(22px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ];
+      const ruleKeyframes = reduced
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: 'scaleX(0)' },
+            { opacity: 1, transform: 'scaleX(1)' }
+          ];
+
+      const letterDuration = reduced ? 220 : 600;
+      const letterDelay = reduced ? 0 : 120;
+      const stagger = reduced ? 0 : 55;
+
+      letters.forEach((letter, index) => {
+        letter.animate(letterKeyframes, {
+          duration: letterDuration,
+          delay: letterDelay + index * stagger,
+          easing: EASE,
+          fill: 'both'
+        });
+      });
+
+      rule.animate(ruleKeyframes, {
+        duration: reduced ? 220 : 420,
+        delay: reduced ? 0 : letterDelay + letters.length * stagger + 80,
+        easing: EASE,
+        fill: 'both'
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ supplier.name }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">{% if supplier.supplier_number %}{{ supplier.supplier_number }} · {% endif %}Supplier profile</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "web/partials/_chip.html" with label=supplier.status tone=supplier.status|status_tone %}
+      {% if workspace|can:"suppliers.update" %}<a href="{% url 'web:supplier_edit' supplier.pk %}" class="btn-secondary">Edit</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="card">
+      <h2 class="panel-title">Contact details</h2>
+      <dl class="mt-3 flex flex-col gap-2 text-body">
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Contact</dt><dd>{{ supplier.contact_person|default:"—" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Phone</dt><dd>{{ supplier.phone_number|default:"—" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Email</dt><dd class="truncate">{{ supplier.email|default:"—" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Payment terms</dt><dd>{{ supplier.payment_terms|default:"—" }}</dd></div>
+        <div><dt class="text-on-surface-muted">Address</dt><dd class="mt-0.5">{{ supplier.address|default:"—" }}</dd></div>
+      </dl>
+      {% if contacts %}
+      <p class="mt-3 text-caption font-semibold uppercase tracking-wide text-on-surface-subtle">Additional contacts</p>
+      <ul class="mt-1 flex flex-col gap-1 text-body-small">
+        {% for contact in contacts %}<li>{{ contact.name }} · {{ contact.position }} · {{ contact.phone_number }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 class="panel-title">Recent purchase orders</h2>
+      {% if purchase_orders %}
+      <ul class="mt-3 flex flex-col divide-y divide-divider">
+        {% for order in purchase_orders|slice:":5" %}
+        <li class="flex items-center justify-between gap-2 py-2">
+          <a href="{% url 'web:procurement_detail' order.pk %}" class="link font-mono text-body-small">{{ order.purchase_order_number }}</a>
+          <span class="text-body-small text-on-surface-muted">{{ order.purchase_order_status|default:order.status }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-body text-on-surface-muted">No purchase orders recorded for this supplier.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="surface" aria-labelledby="supplier-tx-heading">
+    <div class="border-b border-divider px-4 py-3"><h2 id="supplier-tx-heading" class="panel-title">Account transactions</h2></div>
+    {% if transactions %}
+    <table class="table">
+      <thead><tr><th class="th">Type</th><th class="th">Date</th><th class="th text-right">Amount</th></tr></thead>
+      <tbody>
+        {% for tx in transactions|slice:":20" %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{{ tx.transaction_type|default:tx.get_transaction_type_display }}</td>
+          <td class="td">{{ tx.transaction_date|date:"j M Y" }}</td>
+          <td class="td money">{{ tx.amount|money:tx.currency_code }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No supplier transactions yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

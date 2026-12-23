@@ -1,0 +1,50 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">Receive stock</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Record goods arriving into a stock location.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="product" class="label">Product <span aria-hidden="true">*</span></label>
+        <select id="product" name="product" class="input" required>
+          <option value="">Choose a product</option>
+          {% for product in products %}
+          <option value="{{ product.pk }}" {% if form.product == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }} ({{ product.sku }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="location" class="label">Location <span aria-hidden="true">*</span></label>
+        <select id="location" name="location" class="input" required>
+          <option value="">Choose a location</option>
+          {% for location in locations %}
+          <option value="{{ location.pk }}" {% if form.location == location.pk|stringformat:"s" %}selected{% endif %}>{{ location.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="quantity" class="label">Quantity <span aria-hidden="true">*</span></label>
+        <input id="quantity" name="quantity" inputmode="decimal" class="input" required value="{{ form.quantity|default:'' }}">
+      </div>
+      <div>
+        <label for="unit_cost" class="label">Unit cost</label>
+        <input id="unit_cost" name="unit_cost" inputmode="decimal" class="input" value="{{ form.unit_cost|default:'' }}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="reason" class="label">Reason</label>
+      <input id="reason" name="reason" class="input" value="{{ form.reason|default:'Stock receipt' }}">
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Receive stock</button>
+      <a href="{% url 'web:inventory' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

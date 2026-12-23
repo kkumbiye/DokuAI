@@ -1,0 +1,60 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ product.name }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted"><span class="font-mono">{{ product.sku }}</span> · {{ product.unit_of_measure }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "web/partials/_chip.html" with label=product.status tone=product.status|status_tone %}
+      {% if workspace|can:"products.update" %}<a href="{% url 'web:product_edit' product.pk %}" class="btn-secondary">Edit</a>{% endif %}
+      {% if workspace|can:"products.create" %}
+      <form method="post" action="{% url 'web:product_toggle' product.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-secondary">{% if product.status == "active" %}Deactivate{% else %}Activate{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="card" aria-labelledby="product-pricing-heading">
+      <h2 id="product-pricing-heading" class="panel-title">Pricing and stock rules</h2>
+      <dl class="mt-3 flex flex-col gap-2 text-body">
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Selling price</dt><dd class="font-mono font-semibold">{{ product.selling_price|money:product.currency_code }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Purchase cost</dt><dd class="font-mono">{{ product.purchase_cost|money:product.currency_code }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Reorder level</dt><dd>{{ product.reorder_level|qty }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Category</dt><dd>{{ product.category.name|default:"Uncategorised" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-on-surface-muted">Tracks inventory</dt><dd>{% if product.track_inventory %}Yes{% else %}No{% endif %}</dd></div>
+      </dl>
+      {% if product.description %}<p class="mt-3 text-body-small text-on-surface-muted">{{ product.description }}</p>{% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="product-stock-heading">
+      <h2 id="product-stock-heading" class="panel-title">Stock on hand</h2>
+      {% if balances %}
+      <table class="table mt-3">
+        <thead>
+          <tr><th class="th">Location</th><th class="th text-right">On hand</th><th class="th text-right">Available</th></tr>
+        </thead>
+        <tbody>
+          {% for balance in balances %}
+          <tr class="border-b border-divider last:border-0">
+            <td class="td">{{ balance.stock_location.name }}</td>
+            <td class="td money">{{ balance.quantity_on_hand|qty }}</td>
+            <td class="td money">{{ balance.quantity_available|qty }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="mt-3 text-body text-on-surface-muted">No stock has been recorded for this product.</p>
+      {% endif %}
+      {% if workspace|can:"inventory.view" %}<a href="{% url 'web:inventory' %}?q={{ product.sku }}" class="link mt-3 inline-block text-body-small">Open inventory</a>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

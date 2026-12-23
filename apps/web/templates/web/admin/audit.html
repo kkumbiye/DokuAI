@@ -1,0 +1,31 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div>
+    <h1 class="text-title font-semibold text-on-surface">Audit Activity</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Recorded business events, newest first.</p>
+  </div>
+  <section class="surface" aria-label="Audit events">
+    {% if events %}
+    <table class="table">
+      <thead><tr><th class="th">When</th><th class="th">Actor</th><th class="th">Action</th><th class="th">Entity</th><th class="th">Outcome</th></tr></thead>
+      <tbody>
+        {% for event in events %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td whitespace-nowrap">{{ event.event_timestamp|date:"j M Y H:i" }}</td>
+          <td class="td">{{ event.actor|default:event.actor_type|default:"System" }}</td>
+          <td class="td font-mono text-body-small">{{ event.action_code }}</td>
+          <td class="td text-on-surface-muted">{{ event.entity_type }}{% if event.entity_id %} · <span class="font-mono text-caption">{{ event.entity_id|truncatechars:10 }}</span>{% endif %}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=event.outcome|default:"recorded" tone=event.outcome|default:"recorded"|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No audit events yet</p><p class="mt-1 text-body-small text-on-surface-muted">Recorded business activity will appear here.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

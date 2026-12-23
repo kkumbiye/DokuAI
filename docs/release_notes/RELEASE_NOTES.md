@@ -33,6 +33,13 @@ The complete V1 backend: 20 business modules + platform layer, 60+ tables, ~150 
 - No tax-rate configuration UI (GST handled via account 2100 and server-side tax inputs).
 - Desktop app is functional in structure (login, nav, tables, metrics) but has not yet had a full visual QA pass.
 
+## Post-release engineering updates (23 December 2026)
+
+- **Web client V1** added in `apps/web` (Django templates + HTMX + Tailwind + vanilla JS): login, workspace modules, POS, finance and reports; see `apps/web/README.md` and `docs/engineering/plans/2026-12-23-v1-workspace.md`.
+- **Session policy:** configurable `DOKU_SESSION_COOKIE_AGE` and idle auto-lock (`DOKU_SESSION_IDLE_LOCK_SECONDS`, default 900) with the AUTH-02 lock screen and password re-authentication.
+- **Identity fix:** `add_membership` now resolves a business-scoped role first and then shared system roles (`business__isnull=True`), restoring role assignments previously dropped by a SQL NULL comparison; regression tests in `apps/backend/modules/identity/tests/test_identity.py`.
+- **V1 finalization (23 December 2026):** product categories, stocktakes (start/count/complete/cancel), administration (new user with role, roles and permissions with shared system templates read-only), document upload/download, CSV export for all report slugs, local backup and restore (verified zip archive with `manifest.json`, SQLite online backup, file storage; typed `RESTORE` confirmation, password re-authentication, automatic safety backup; `backup_create`/`backup_list`/`backup_restore` management commands), single-business setup wizard for signed-in users without a membership, `scripts/start-doku.ps1` launcher, and offline asset verification (no CDN dependencies). Basic AI assistance and the full Creative Studio editor remain deliberately deferred (DECISIONS row 17).
+
 ## Upgrade / install
 
 Fresh install only (no prior version exists): see README — create venv, `pip install -e ".[dev,desktop]"`, copy `.env.example` → `.env`, `manage.py migrate`, optionally `manage.py seed_demo`, `manage.py runserver 127.0.0.1:8000`, `python -m desktop` from `apps/`.

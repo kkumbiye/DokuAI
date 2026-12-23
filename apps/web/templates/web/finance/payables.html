@@ -1,0 +1,61 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Payables</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Amounts owed to suppliers.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'web:finance' %}" class="btn-secondary">Finance overview</a>
+      <a href="{% url 'web:suppliers' %}" class="btn-secondary">Suppliers</a>
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Total billed</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_original|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Outstanding</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_outstanding|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Open bills</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.open_count }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Overdue</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.overdue_amount|money:workspace.currency }}</p><p class="mt-0.5 text-caption text-on-surface-subtle">{{ summary.overdue_count }} bill{{ summary.overdue_count|pluralize }}</p></div>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-44">
+      <label for="payable-status" class="label">Status</label>
+      <select id="payable-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Open" {% if status == "Open" %}selected{% endif %}>Open</option>
+        <option value="Partially Paid" {% if status == "Partially Paid" %}selected{% endif %}>Partially Paid</option>
+        <option value="Paid" {% if status == "Paid" %}selected{% endif %}>Paid</option>
+        <option value="Overdue" {% if status == "Overdue" %}selected{% endif %}>Overdue</option>
+        <option value="Cancelled" {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Payables">
+    {% if payables %}
+    <table class="table">
+      <thead><tr><th class="th">Supplier</th><th class="th">Source</th><th class="th">Due</th><th class="th text-right">Original</th><th class="th text-right">Outstanding</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for payable in payables %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{% if payable.supplier %}<a href="{% url 'web:supplier_detail' payable.supplier.pk %}" class="link">{{ payable.supplier.name }}</a>{% else %}—{% endif %}</td>
+          <td class="td text-on-surface-muted">{{ payable.source_type|default:"—" }}</td>
+          <td class="td whitespace-nowrap">{{ payable.due_date|date:"j M Y"|default:"—" }}</td>
+          <td class="td money">{{ payable.original_amount|money:payable.currency_code }}</td>
+          <td class="td money">{{ payable.outstanding_amount|money:payable.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=payable.status tone=payable.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No payables found</p><p class="mt-1 text-body-small text-on-surface-muted">Supplier bills will appear here when they are recorded.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

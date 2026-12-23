@@ -1,0 +1,18 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div>
+    <h1 class="text-title font-semibold text-on-surface">Financial Reports</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Statements derived from posted accounting records.</p>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for report in reports %}
+    <a href="{{ report.url }}" class="card block transition-colors hover:border-primary hover:bg-primary-soft">
+      <p class="text-body font-semibold text-on-surface">{{ report.title }}</p>
+      <p class="mt-1 text-caption text-on-surface-subtle">Open report →</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

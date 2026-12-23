@@ -1,0 +1,75 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div>
+    <h1 class="text-title font-semibold text-on-surface">Business Settings</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Business identity, contact details and branches.</p>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      {% if error %}<div class="alert-error mb-4" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" class="surface p-5" novalidate>
+        {% csrf_token %}
+        <h2 class="panel-title">Business identity</h2>
+        <div class="fieldset-grid mt-3">
+          <div>
+            <label for="name" class="label">Business name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" class="input" required value="{{ form.name|default:'' }}" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>
+          </div>
+          <div>
+            <label for="trading_name" class="label">Trading name</label>
+            <input id="trading_name" name="trading_name" class="input" value="{{ form.trading_name|default:'' }}" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>
+          </div>
+          <div>
+            <label for="registration_number" class="label">Registration number</label>
+            <input id="registration_number" name="registration_number" class="input" value="{{ form.registration_number|default:'' }}" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>
+          </div>
+          <div>
+            <label for="phone" class="label">Phone</label>
+            <input id="phone" name="phone" type="tel" class="input" value="{{ form.phone|default:'' }}" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>
+          </div>
+          <div>
+            <label for="email" class="label">Email</label>
+            <input id="email" name="email" type="email" class="input" value="{{ form.email|default:'' }}" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>
+          </div>
+        </div>
+        <div class="mt-4">
+          <label for="address" class="label">Address</label>
+          <textarea id="address" name="address" class="textarea" {% if not workspace|can:"organisation.manage" %}readonly{% endif %}>{{ form.address|default:'' }}</textarea>
+        </div>
+        {% if workspace|can:"organisation.manage" %}
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="submit" class="btn-primary">Save settings</button>
+          <a href="{% url 'web:app' %}" class="btn-secondary">Cancel</a>
+        </div>
+        {% else %}
+        <p class="mt-4 text-body-small text-on-surface-muted">Your role can view settings but cannot change them.</p>
+        {% endif %}
+      </form>
+    </div>
+
+    <section class="surface h-fit" aria-labelledby="branches-heading">
+      <div class="border-b border-divider px-4 py-3"><h2 id="branches-heading" class="panel-title">Branches</h2></div>
+      {% if branches %}
+      <ul class="flex flex-col divide-y divide-divider">
+        {% for branch in branches %}
+        <li class="flex items-start justify-between gap-2 px-4 py-3">
+          <div>
+            <p class="text-body font-medium">{{ branch.name }}</p>
+            <p class="text-caption text-on-surface-subtle">{{ branch.branch_code }}{% if branch.phone %} · {{ branch.phone }}{% endif %}</p>
+            <p class="text-caption text-on-surface-subtle">{{ branch.address|default:"" }}</p>
+          </div>
+          {% if branch.is_primary %}<span class="text-caption font-semibold text-primary">Primary</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="p-4 text-body text-on-surface-muted">No branches have been set up.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

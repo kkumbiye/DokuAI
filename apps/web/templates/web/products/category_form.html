@@ -1,0 +1,37 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if category %}Edit category{% else %}New category{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Categories group products and services for filtering and reporting.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="name" class="label">Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{% firstof form.name category.name '' %}">
+      </div>
+      <div>
+        <label for="parent" class="label">Parent category</label>
+        <select id="parent" name="parent" class="input">
+          <option value="">Top level</option>
+          {% for option in categories %}
+          <option value="{{ option.pk }}" {% if category and category.parent_id == option.pk or form.parent == option.pk|stringformat:"s" %}selected{% endif %}>{{ option.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="description" class="label">Description</label>
+      <textarea id="description" name="description" class="textarea">{% firstof form.description category.description '' %}</textarea>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">{% if category %}Save changes{% else %}Create category{% endif %}</button>
+      <a href="{% url 'web:categories' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

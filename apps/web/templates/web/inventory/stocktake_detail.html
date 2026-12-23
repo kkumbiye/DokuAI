@@ -1,0 +1,100 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ stocktake.stocktake_number }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Physical count at {{ stocktake.stock_location.name }}.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "web/partials/_chip.html" with label=stocktake.status tone=stocktake.status|status_tone %}
+      <a href="{% url 'web:inventory_stocktakes' %}" class="btn-secondary">All stocktakes</a>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-4 text-body-small text-on-surface-muted">
+    <span>Started {{ stocktake.started_at|date:"j M Y H:i" }}</span>
+    {% if stocktake.completed_at %}<span>Completed {{ stocktake.completed_at|date:"j M Y H:i" }}</span>{% endif %}
+  </div>
+
+  {% if stocktake.status == "in_progress" and can_stocktake %}
+  <form method="post" action="{% url 'web:inventory_stocktake_complete' stocktake.pk %}" class="surface" novalidate>
+    {% csrf_token %}
+    <div class="border-b border-divider px-4 py-3">
+      <h2 class="panel-title">Counted quantities</h2>
+      <p class="mt-1 text-body-small text-on-surface-muted">Enter the counted quantity for each product, then complete the stocktake to post variances.</p>
+    </div>
+    {% if items %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="th">Product</th>
+          <th class="th">SKU</th>
+          <th class="th text-right">Expected</th>
+          <th class="th text-right">Counted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ item.product.name }}</td>
+          <td class="td font-mono text-body-small">{{ item.product.sku }}</td>
+          <td class="td money text-right">{{ item.expected_quantity|qty }}</td>
+          <td class="td text-right">
+            <label for="count-{{ item.pk }}" class="sr-only">Counted quantity for {{ item.product.name }}</label>
+            <input id="count-{{ item.pk }}" name="count_{{ item.pk }}" inputmode="decimal" class="input w-32 text-right" value="{{ item.counted_quantity|qty }}">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No products were recorded for this stocktake.</p>
+    {% endif %}
+    <div class="flex flex-wrap gap-2 border-t border-divider px-4 py-3">
+      <button type="submit" class="btn-primary">Complete stocktake</button>
+      <span class="text-body-small text-on-surface-muted">Completing posts adjustments for any variance.</span>
+    </div>
+  </form>
+  {% else %}
+  <section class="surface" aria-label="Stocktake lines">
+    {% if items %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="th">Product</th>
+          <th class="th">SKU</th>
+          <th class="th text-right">Expected</th>
+          <th class="th text-right">Counted</th>
+          <th class="th text-right">Variance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ item.product.name }}</td>
+          <td class="td font-mono text-body-small">{{ item.product.sku }}</td>
+          <td class="td money text-right">{{ item.expected_quantity|qty }}</td>
+          <td class="td money text-right">{{ item.counted_quantity|qty }}</td>
+          <td class="td money text-right">{{ item.variance|qty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No products were recorded for this stocktake.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if stocktake.status == "in_progress" and can_stocktake %}
+  <form method="post" action="{% url 'web:inventory_stocktake_cancel' stocktake.pk %}" class="flex items-center gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary">Cancel stocktake</button>
+    <span class="text-body-small text-on-surface-muted">Cancelling discards the count without changing stock.</span>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

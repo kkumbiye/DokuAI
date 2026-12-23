@@ -1,0 +1,18 @@
+<nav aria-label="Main navigation" class="flex flex-col gap-5">
+  {% for group in nav_groups %}
+  <div>
+    <p class="mb-1.5 px-3 text-overline font-semibold uppercase tracking-[0.08em] text-on-nav-muted">{{ group.label }}</p>
+    <ul class="flex flex-col gap-0.5">
+      {% for item in group.items %}
+      <li>
+        <a
+          href="{% url item.url_name %}"
+          class="flex h-10 items-center border-l-4 px-3 text-body transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-accent {% if item.key == active_nav %}border-nav-accent bg-nav-surface-active font-semibold text-on-nav{% else %}border-transparent text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav{% endif %}"
+          {% if item.key == active_nav %}aria-current="page"{% endif %}
+        >{{ item.label }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</nav>

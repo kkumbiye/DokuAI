@@ -1,0 +1,48 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">New user</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Create a sign-in account and assign this business's role.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="username" class="label">Username <span aria-hidden="true">*</span></label>
+        <input id="username" name="username" class="input" required autocomplete="off" value="{{ form.username|default:'' }}">
+      </div>
+      <div>
+        <label for="email" class="label">Email <span aria-hidden="true">*</span></label>
+        <input id="email" name="email" type="email" class="input" required autocomplete="off" value="{{ form.email|default:'' }}">
+      </div>
+      <div>
+        <label for="first_name" class="label">First name</label>
+        <input id="first_name" name="first_name" class="input" value="{{ form.first_name|default:'' }}">
+      </div>
+      <div>
+        <label for="last_name" class="label">Last name</label>
+        <input id="last_name" name="last_name" class="input" value="{{ form.last_name|default:'' }}">
+      </div>
+      <div>
+        <label for="password" class="label">Password <span aria-hidden="true">*</span></label>
+        <input id="password" name="password" type="password" class="input" required minlength="8" autocomplete="new-password">
+      </div>
+      <div>
+        <label for="role" class="label">Role <span aria-hidden="true">*</span></label>
+        <select id="role" name="role" class="input" required>
+          {% for role in roles %}
+          <option value="{{ role.name }}" {% if form.role == role.name %}selected{% endif %}>{{ role.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Add user</button>
+      <a href="{% url 'web:users' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

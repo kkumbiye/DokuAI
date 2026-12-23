@@ -65,7 +65,9 @@ def _filter_low_stock(business_id, queryset):
         for product_id, reorder_level in queryset.filter(
             track_inventory=True
         ).values_list("id", "reorder_level")
-        if totals.get(product_id, Decimal("0.000")) < reorder_level
+        if reorder_level is not None
+        and reorder_level > 0
+        and totals.get(product_id, Decimal("0.000")) <= reorder_level
     ]
     return queryset.filter(id__in=low_ids)
 

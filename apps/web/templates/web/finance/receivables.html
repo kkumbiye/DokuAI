@@ -1,0 +1,61 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Receivables</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Outstanding customer balances by invoice.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'web:finance' %}" class="btn-secondary">Finance overview</a>
+      <a href="{% url 'web:customers' %}" class="btn-secondary">Customers</a>
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Total billed</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_original|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Outstanding</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.total_outstanding|money:workspace.currency }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Open invoices</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.open_count }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Overdue</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ summary.overdue_amount|money:workspace.currency }}</p><p class="mt-0.5 text-caption text-on-surface-subtle">{{ summary.overdue_count }} invoice{{ summary.overdue_count|pluralize }}</p></div>
+  </div>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-44">
+      <label for="receivable-status" class="label">Status</label>
+      <select id="receivable-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Open" {% if status == "Open" %}selected{% endif %}>Open</option>
+        <option value="Partially Paid" {% if status == "Partially Paid" %}selected{% endif %}>Partially Paid</option>
+        <option value="Paid" {% if status == "Paid" %}selected{% endif %}>Paid</option>
+        <option value="Overdue" {% if status == "Overdue" %}selected{% endif %}>Overdue</option>
+        <option value="Written Off" {% if status == "Written Off" %}selected{% endif %}>Written Off</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+
+  <section class="surface" aria-label="Receivables">
+    {% if receivables %}
+    <table class="table">
+      <thead><tr><th class="th">Customer</th><th class="th">Source</th><th class="th">Due</th><th class="th text-right">Original</th><th class="th text-right">Outstanding</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for receivable in receivables %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td">{% if receivable.customer %}<a href="{% url 'web:customer_detail' receivable.customer.pk %}" class="link">{{ receivable.customer.display_name }}</a>{% else %}—{% endif %}</td>
+          <td class="td text-on-surface-muted">{{ receivable.source_type|default:"—" }}</td>
+          <td class="td whitespace-nowrap">{{ receivable.due_date|date:"j M Y"|default:"—" }}</td>
+          <td class="td money">{{ receivable.original_amount|money:receivable.currency_code }}</td>
+          <td class="td money">{{ receivable.outstanding_amount|money:receivable.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=receivable.status tone=receivable.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No receivables found</p><p class="mt-1 text-body-small text-on-surface-muted">Customer invoices on credit will appear here.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

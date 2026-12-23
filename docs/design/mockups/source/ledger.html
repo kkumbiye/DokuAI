@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doku — Till Ledger</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+    display: flex;
+    background: #F6F8FA;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+  .brand {
+    width: 45%;
+    background: #0F172A;
+    padding: 56px 52px 40px;
+    display: flex;
+    flex-direction: column;
+    color: #F8FAFC;
+    position: relative;
+    overflow: hidden;
+  }
+  .ledger {
+    position: absolute; left: 0; right: 0; bottom: 110px;
+    padding: 0 52px; opacity: .07; pointer-events: none;
+    font-family: "Consolas", "Roboto Mono", monospace; font-size: 13px; line-height: 2.6;
+  }
+  .ledger div { display: flex; justify-content: space-between; }
+  .wordmark { font-size: 34px; font-weight: 700; position: relative; }
+  .headline { position: relative; margin-top: 30px; font-size: 27px; line-height: 1.3; font-weight: 600; }
+  .headline span { display: block; }
+  .rule { position: relative; width: 44px; height: 3px; background: #2DD4BF; margin-top: 26px; }
+  .brand-foot { margin-top: auto; position: relative; border-top: 1px solid rgba(248,250,252,.10); padding-top: 14px; display: flex; justify-content: space-between; }
+  .brand-foot span { font-size: 11px; color: #B9C6D6; }
+
+  .form-side { width: 55%; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .card {
+    width: 440px; background: #FFFFFF; border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+    padding: 24px 24px 20px;
+  }
+  h1 { font-size: 24px; line-height: 1.33; font-weight: 600; }
+  .sub { font-size: 14px; color: #64748B; margin: 4px 0 24px; }
+  .field { margin-bottom: 16px; }
+  .label { font-size: 13px; font-weight: 600; color: #0F172A; margin-bottom: 6px; }
+  .req { color: #DC2626; }
+  .input {
+    position: relative; height: 56px; border: 1px solid #CBD5E1; border-radius: 8px;
+    background: #FFFFFF; display: flex; align-items: center; padding: 0 14px;
+  }
+  .input svg { flex: 0 0 auto; margin-right: 10px; }
+  .input input {
+    border: 0; outline: 0; width: 100%; font-size: 16px; font-family: inherit;
+    color: #0F172A; background: transparent;
+  }
+  .input input::placeholder { color: #94A3B8; }
+  .eye { position: absolute; right: 14px; display: flex; }
+  .btn {
+    height: 48px; width: 100%; border: 0; border-radius: 8px; background: #2563EB;
+    color: #FFFFFF; font-size: 14px; font-weight: 600; font-family: inherit;
+    margin-top: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .status { display: flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 12px; color: #64748B; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #15803D; }
+</style>
+</head>
+<body>
+  <aside class="brand">
+    <div class="wordmark">Doku</div>
+    <div class="headline"><span>Money is exact.</span><span>Books are local.</span></div>
+    <div class="rule"></div>
+
+    <div class="ledger">
+      <div><span>Sales</span><span>PGK 12,045.10</span></div>
+      <div><span>Stock</span><span>PGK 8,430.00</span></div>
+      <div><span>Expenses</span><span>PGK 1,234.56</span></div>
+      <div><span>Receivables</span><span>PGK 890.00</span></div>
+      <div><span>Cash</span><span>PGK 3,120.45</span></div>
+    </div>
+
+    <div class="brand-foot">
+      <span>v1.0</span>
+      <span>Local-first</span>
+    </div>
+  </aside>
+
+  <main class="form-side">
+    <div class="card">
+      <h1>Sign in</h1>
+      <div class="sub">Welcome back. Use your Doku account.</div>
+
+      <div class="field">
+        <div class="label">Username <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input placeholder="e.g. owner">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">Password <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input type="password" value="demo-password">
+          <span class="eye">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn">Sign in</button>
+
+      <div class="status"><span class="dot"></span> Local backend connected</div>
+    </div>
+  </main>
+</body>
+</html>

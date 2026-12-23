@@ -1,0 +1,33 @@
+#: import dp kivy.metrics.dp
+
+# Approval Inbox — decision chips and list on the left, detail panel on the
+# right (§11.3/§11.4).  ``content_slot`` keeps the DokuView contract intact.
+
+<ApprovalsView>:
+    MDBoxLayout:
+        orientation: "horizontal"
+        spacing: dp(16)
+        padding: [dp(4), dp(8)]
+
+        MDBoxLayout:
+            id: content_slot
+            orientation: "vertical"
+            size_hint_x: 0.58
+            spacing: dp(12)
+
+            MDBoxLayout:
+                id: filter_slot
+                orientation: "vertical"
+                adaptive_height: True
+                size_hint_y: None
+                spacing: dp(6)
+
+            MDScrollView:
+                id: list_slot
+                bar_width: dp(6)
+                do_scroll_x: False
+
+        MDBoxLayout:
+            id: detail_slot
+            orientation: "vertical"
+            size_hint_x: 0.42

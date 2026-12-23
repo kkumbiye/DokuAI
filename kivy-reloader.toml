@@ -1,0 +1,19 @@
+[kivy_reloader]
+# Desktop-only development reload; this repo's architecture is not Android-ready.
+HOT_RELOAD_ON_PHONE = false
+
+# Rebuild the process when changing app wiring or this development launcher.
+FULL_RELOAD_FILES = [
+    "apps/desktop/app.py",
+    "apps/desktop/dev_reload.py",
+]
+
+# Limit filesystem watching to the Kivy client and shared UI code.
+WATCHED_FOLDERS_RECURSIVELY = [
+    "apps/desktop/screens",
+    "apps/desktop/ui",
+    "apps/desktop/modules",
+    "packages/doku_ui",
+]
+WATCHED_FILES = []
+WATCHED_FOLDERS = []

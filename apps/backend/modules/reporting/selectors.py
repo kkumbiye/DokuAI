@@ -4,6 +4,10 @@ This module owns no tables and never writes. It reads via the ORM and lazy
 imports of the owning modules so this package stays import-safe.
 """
 
+from collections import defaultdict
+from decimal import Decimal
+from typing import Any
+
 from django.db.models import Count, F, Sum
 
 from doku_platform.core.money import money
@@ -108,13 +112,16 @@ def inventory_summary(business, *, branch_id=None):
     location_rows = []
     total_value = ZERO
     total_quantity = money("0.000")
-    low_stock_count = 0
+    on_hand_by_product = defaultdict(Decimal)
+    product_by_id = {}
     for balance in qs:
         value = money(balance.quantity_on_hand * (balance.product.purchase_cost or 0))
         total_value += value
         total_quantity += balance.quantity_on_hand
         product = balance.product
-        low_stock_count += bool(product and balance.quantity_on_hand <= product.reorder_level)
+        if product is not None and product.pk is not None:
+            on_hand_by_product[product.pk] += balance.quantity_on_hand
+            product_by_id[product.pk] = product
         location_rows.append(
             {
                 "location_id": str(balance.stock_location_id),
@@ -124,11 +131,35 @@ def inventory_summary(business, *, branch_id=None):
                 "product_name": product.name if product else "",
             }
         )
+
+    # Low stock is a product-level question: aggregate the on-hand quantity
+    # across every balance of a product and compare it with that product's
+    # reorder level.  A reorder level of zero means inventory is not tracked
+    # for the product and it is never reported as low stock.
+    low_stock_rows: list[dict[str, Any]] = []
+    for product_id, quantity in on_hand_by_product.items():
+        product = product_by_id.get(product_id)
+        reorder_level = product.reorder_level if product is not None else None
+        if product is None or reorder_level is None or reorder_level <= 0:
+            continue
+        if quantity > reorder_level:
+            continue
+        low_stock_rows.append(
+            {
+                "product_id": str(product_id),
+                "product_name": product.name or "",
+                "quantity_on_hand": str(quantity),
+                "reorder_level": str(reorder_level),
+            }
+        )
+    low_stock_rows.sort(key=lambda row: Decimal(row["quantity_on_hand"]))
+
     return {
         "by_location": location_rows,
         "total_quantity_on_hand": str(total_quantity),
         "total_stock_value": str(total_value),
-        "low_stock_count": low_stock_count,
+        "low_stock_count": len(low_stock_rows),
+        "low_stock_products": low_stock_rows,
     }
 
 

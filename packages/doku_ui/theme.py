@@ -43,6 +43,7 @@ from kivy.core.text import LabelBase
 from . import tokens
 
 __all__ = [
+    "DokuTheme",
     "apply_theme",
     "register_fonts",
     "status_color",
@@ -52,6 +53,24 @@ __all__ = [
     "UI_FONT_NAME",
     "MONO_FONT_NAME",
 ]
+
+
+class _DokuTheme:
+    """Static accessor for Doku design tokens in KV rules.
+
+    This class provides read-only access to the token values defined in
+    :mod:`doku_ui.tokens` so they can be used in KV ``#:import`` directives.
+    It does not hold any state and should not be instantiated.
+    """
+
+    @classmethod
+    def __getattr__(cls, name: str) -> str:
+        if hasattr(tokens.COLORS, name):
+            return getattr(tokens.COLORS, name)
+        raise AttributeError(f"module 'doku_ui.theme' has no attribute '{name}'")
+
+
+DokuTheme = _DokuTheme()
 
 #: Resolved UI font family (``"Roboto"`` until a brand font is installed).
 UI_FONT_NAME: str = "Roboto"

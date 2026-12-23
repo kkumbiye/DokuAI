@@ -1,0 +1,96 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">{{ order.purchase_order_number }}</h1>
+      <p class="mt-1 text-body text-on-surface-muted">{{ order.supplier.name }} · ordered {{ order.order_date|date:"j F Y" }}{% if order.expected_delivery_date %} · expected {{ order.expected_delivery_date|date:"j F Y" }}{% endif %}</p>
+    </div>
+    {% include "web/partials/_chip.html" with label=order.status tone=order.status|status_tone %}
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+    <section class="surface lg:col-span-2" aria-labelledby="po-items-heading">
+      <div class="border-b border-divider px-4 py-3"><h2 id="po-items-heading" class="panel-title">Items</h2></div>
+      <table class="table">
+        <thead><tr><th class="th">Item</th><th class="th text-right">Ordered</th><th class="th text-right">Received</th><th class="th text-right">Remaining</th><th class="th text-right">Unit cost</th><th class="th text-right">Line total</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr class="border-b border-divider last:border-0">
+            <td class="td">{{ item.description_snapshot }}</td>
+            <td class="td money">{{ item.quantity_ordered|qty }}</td>
+            <td class="td money">{{ item.quantity_received|qty }}</td>
+            <td class="td money">{{ item.remaining|qty }}</td>
+            <td class="td money">{{ item.unit_cost|money:order.currency_code }}</td>
+            <td class="td money">{{ item.line_total|money:order.currency_code }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <dl class="flex flex-col gap-1.5 border-t border-divider p-4 text-body">
+        <div class="flex justify-between"><dt class="text-on-surface-muted">Subtotal</dt><dd class="font-mono">{{ order.subtotal|money:order.currency_code }}</dd></div>
+        <div class="flex justify-between"><dt class="text-on-surface-muted">Tax</dt><dd class="font-mono">{{ order.tax_total|money:order.currency_code }}</dd></div>
+        <div class="flex justify-between text-body font-semibold"><dt>Total</dt><dd class="font-mono">{{ order.grand_total|money:order.currency_code }}</dd></div>
+      </dl>
+      {% if order.notes %}<p class="border-t border-divider p-4 text-body-small text-on-surface-muted">{{ order.notes }}</p>{% endif %}
+    </section>
+
+    <div class="flex flex-col gap-4">
+      {% if workspace|can:"procurement.update" or workspace|can:"procurement.approve" %}
+      <section class="card" aria-labelledby="po-actions-heading">
+        <h2 id="po-actions-heading" class="panel-title">Actions</h2>
+        <div class="mt-3 flex flex-col gap-2">
+          {% if workspace|can:"procurement.update" and order.status == "Draft" %}
+          <form method="post" action="{% url 'web:procurement_transition' order.pk %}">{% csrf_token %}<input type="hidden" name="action" value="submit"><button type="submit" class="btn-primary w-full">Submit for approval</button></form>
+          {% endif %}
+          {% if workspace|can:"procurement.approve" and order.status == "Submitted" %}
+          <form method="post" action="{% url 'web:procurement_transition' order.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><button type="submit" class="btn-primary w-full">Approve purchase order</button></form>
+          {% endif %}
+          {% if workspace|can:"procurement.update" and order.status == "Approved" or order.status == "Partially Received" or order.status == "Fully Received" %}
+          {% if workspace|can:"procurement.update" %}
+          <form method="post" action="{% url 'web:procurement_transition' order.pk %}">{% csrf_token %}<input type="hidden" name="action" value="close"><button type="submit" class="btn-secondary w-full">Close purchase order</button></form>
+          {% endif %}
+          {% endif %}
+          {% if workspace|can:"procurement.update" and order.status == "Draft" or workspace|can:"procurement.update" and order.status == "Submitted" %}
+          <form method="post" action="{% url 'web:procurement_transition' order.pk %}" class="border-t border-divider pt-2">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button type="submit" class="btn-danger w-full">Cancel purchase order</button></form>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if can_receive and workspace|can:"procurement.receive" %}
+      <section class="card" aria-labelledby="po-receive-heading">
+        <h2 id="po-receive-heading" class="panel-title">Receive goods</h2>
+        <form method="post" action="{% url 'web:procurement_receive' order.pk %}" class="mt-3">
+          {% csrf_token %}
+          {% for item in items %}
+          <div class="mb-3">
+            <label for="received-{{ item.pk }}" class="label">{{ item.description_snapshot }} <span class="text-on-surface-subtle">(remaining {{ item.remaining|qty }})</span></label>
+            <input id="received-{{ item.pk }}" name="received_{{ item.pk }}" type="number" min="0" step="0.001" max="{{ item.remaining }}" inputmode="decimal" class="input" value="{{ item.remaining }}">
+          </div>
+          {% endfor %}
+          <div class="mb-3">
+            <label for="receipt-notes" class="label">Notes</label>
+            <input id="receipt-notes" name="notes" class="input">
+          </div>
+          <button type="submit" class="btn-primary w-full">Record goods receipt</button>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if receipts %}
+      <section class="card" aria-labelledby="po-receipts-heading">
+        <h2 id="po-receipts-heading" class="panel-title">Goods receipts</h2>
+        <ul class="mt-3 flex flex-col divide-y divide-divider text-body-small">
+          {% for receipt in receipts %}
+          <li class="flex justify-between gap-2 py-2"><span class="font-mono">{{ receipt.receipt_number }}</span><span class="text-on-surface-subtle">{{ receipt.received_at|date:"j M Y" }}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

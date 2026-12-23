@@ -41,3 +41,8 @@ class NotificationViewSet(DokuViewSet):
     def read_all(self, request):
         updated = services.mark_all_read(self.business, request.user)
         return Response({"marked_read": updated})
+
+    @action(detail=False, methods=["get"], url_path="unread-count")
+    def unread_count(self, request):
+        count = selectors.unread_count(self.business, self.request.user)
+        return Response({"unread": count})

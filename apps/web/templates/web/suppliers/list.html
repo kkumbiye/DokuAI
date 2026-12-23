@@ -1,0 +1,40 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Suppliers</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Supplier records and purchasing contacts.</p>
+    </div>
+    {% if workspace|can:"suppliers.create" %}<a href="{% url 'web:supplier_new' %}" class="btn-primary">Add supplier</a>{% endif %}
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="supplier-q" class="label">Search suppliers</label>
+      <input id="supplier-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Name, contact or email">
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Suppliers">
+    {% if suppliers %}
+    <table class="table">
+      <thead><tr><th class="th">Supplier</th><th class="th">Contact</th><th class="th">Phone</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for supplier in suppliers %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:supplier_detail' supplier.pk %}" class="link">{{ supplier.name }}</a></td>
+          <td class="td text-on-surface-muted">{{ supplier.contact_person|default:"—" }}</td>
+          <td class="td text-on-surface-muted">{{ supplier.phone_number|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=supplier.status tone=supplier.status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No suppliers found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the search or add your first supplier.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

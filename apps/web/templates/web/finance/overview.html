@@ -1,0 +1,76 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Finance Overview</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Cash position, profitability and open financial work as at {{ overview.as_of|date:"j F Y" }}.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'web:expenses' %}" class="btn-secondary">Expenses</a>
+      <a href="{% url 'web:receivables' %}" class="btn-secondary">Receivables</a>
+      <a href="{% url 'web:payables' %}" class="btn-secondary">Payables</a>
+      <a href="{% url 'web:cashbook' %}" class="btn-secondary">Cashbook</a>
+      <a href="{% url 'web:finance_reports' %}" class="btn-primary">Reports</a>
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Cash position</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ overview.cash_position|money:overview.currency_code }}</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Receivables</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ overview.receivables_total|money:overview.currency_code }}</p><p class="mt-0.5 text-caption text-on-surface-subtle">{{ overview.overdue_receivables|money:overview.currency_code }} overdue</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Payables</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ overview.payables_total|money:overview.currency_code }}</p><p class="mt-0.5 text-caption text-on-surface-subtle">{{ overview.overdue_payables|money:overview.currency_code }} overdue</p></div>
+    <div class="card"><p class="text-overline uppercase tracking-wide text-on-surface-subtle">Month profit</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ overview.month_profit|money:overview.currency_code }}</p><p class="mt-0.5 text-caption text-on-surface-subtle">{{ overview.month_revenue|money:overview.currency_code }} revenue · {{ overview.month_expenses|money:overview.currency_code }} expenses</p></div>
+  </div>
+
+  <section class="surface" aria-labelledby="pnl-heading">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-divider px-4 py-3">
+      <h2 id="pnl-heading" class="panel-title">Profit and loss · {{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}</h2>
+      <a href="{% url 'web:report_detail' 'profit-loss' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}" class="link text-body-small">Full statement</a>
+    </div>
+    <div class="grid gap-0 sm:grid-cols-3">
+      <div class="border-b border-divider p-4 sm:border-b-0 sm:border-r"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Revenue</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ pnl.revenue_total|money:overview.currency_code }}</p></div>
+      <div class="border-b border-divider p-4 sm:border-b-0 sm:border-r"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Expenses</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ pnl.expense_total|money:overview.currency_code }}</p></div>
+      <div class="p-4"><p class="text-caption uppercase tracking-wide text-on-surface-subtle">Net profit</p><p class="mt-1 font-mono text-subtitle font-semibold">{{ pnl.net_profit|money:overview.currency_code }}</p></div>
+    </div>
+  </section>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="surface" aria-labelledby="pending-expenses-heading">
+      <div class="flex items-center justify-between gap-2 border-b border-divider px-4 py-3">
+        <h2 id="pending-expenses-heading" class="panel-title">Open expenses</h2>
+        <a href="{% url 'web:expenses' %}" class="link text-body-small">All expenses</a>
+      </div>
+      {% if pending_expenses %}
+      <ul class="flex flex-col divide-y divide-divider">
+        {% for expense in pending_expenses %}
+        <li class="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div><p class="text-body font-medium">{{ expense.description }}</p><p class="text-caption text-on-surface-subtle">{{ expense.expense_number }} · {{ expense.expense_date|date:"j M Y" }} · {{ expense.status }}</p></div>
+          <span class="font-mono text-body-small">{{ expense.amount|money:expense.currency_code }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="p-4 text-body text-on-surface-muted">No expenses waiting for payment or posting.</p>
+      {% endif %}
+    </section>
+
+    <section class="surface" aria-labelledby="journals-heading">
+      <div class="border-b border-divider px-4 py-3"><h2 id="journals-heading" class="panel-title">Recent journals</h2></div>
+      {% if journals %}
+      <ul class="flex flex-col divide-y divide-divider">
+        {% for journal in journals %}
+        <li class="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div><p class="text-body font-medium">{{ journal.journal_number }} · {{ journal.journal_type }}</p><p class="text-caption text-on-surface-subtle">{{ journal.transaction_date|date:"j M Y" }} · {{ journal.description|default:"—" }}</p></div>
+          {% include "web/partials/_chip.html" with label=journal.status tone=journal.status|status_tone %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="p-4 text-body text-on-surface-muted">No journals have been posted yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

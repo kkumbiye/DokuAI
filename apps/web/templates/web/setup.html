@@ -1,0 +1,46 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">Set up your business</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Create the business workspace for this Doku installation. You will be its Business Owner.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="business_profile" value="stationery_printing">
+    <div class="fieldset-grid">
+      <div>
+        <label for="name" class="label">Business name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{{ form.name|default:'' }}">
+      </div>
+      <div>
+        <label for="trading_name" class="label">Trading name</label>
+        <input id="trading_name" name="trading_name" class="input" value="{{ form.trading_name|default:'' }}">
+      </div>
+      <div>
+        <label for="registration_number" class="label">Registration number</label>
+        <input id="registration_number" name="registration_number" class="input" value="{{ form.registration_number|default:'' }}">
+      </div>
+      <div>
+        <label for="phone" class="label">Phone</label>
+        <input id="phone" name="phone" class="input" value="{{ form.phone|default:'' }}">
+      </div>
+      <div>
+        <label for="email" class="label">Email</label>
+        <input id="email" name="email" type="email" class="input" value="{{ form.email|default:'' }}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="address" class="label">Address</label>
+      <textarea id="address" name="address" class="textarea">{{ form.address|default:'' }}</textarea>
+    </div>
+    <p class="mt-4 text-body-small text-on-surface-muted">This V1 profile is Stationery and Printing with PGK currency, Papua New Guinea and the Pacific/Port_Moresby timezone.</p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Create business</button>
+      <a href="{% url 'web:app' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "web/base.html" %}
+{% load static web_tags %}
+
+{% block title %}{{ page_title }} — Doku{% endblock %}
+
+{% block content %}
+<div class="flex min-h-dvh bg-surface-1" data-idle-lock-seconds="{{ session_idle_seconds }}" data-keepalive-url="{% url 'web:lock_keepalive' %}">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-body focus:font-semibold focus:text-on-primary">Skip to content</a>
+
+  <aside class="hidden w-[248px] shrink-0 flex-col bg-nav-surface text-on-nav md:flex" aria-label="Sidebar">
+    <div class="px-5 pb-4 pt-5">
+      <a href="{% url 'web:app' %}" class="inline-flex items-center gap-1 text-subtitle font-bold tracking-[0.3px] text-on-nav focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-accent">
+        Doku<span class="mb-0.5 inline-block h-[3px] w-4 bg-nav-accent" aria-hidden="true"></span>
+      </a>
+      {% if business %}
+      <p class="mt-2 truncate text-caption text-on-nav-muted" title="{{ business.name }}">{{ business.name }}</p>
+      {% endif %}
+    </div>
+    <div class="flex-1 overflow-y-auto px-3 pb-4">
+      {% include "web/partials/_nav.html" %}
+    </div>
+    <div class="border-t border-white/10 px-3 py-3">
+      <p class="truncate px-3 text-body-small font-semibold text-on-nav">{{ user.display_name }}</p>
+      {% if workspace %}
+      <p class="truncate px-3 text-caption text-on-nav-muted">{{ workspace.membership.business.name }}</p>
+      {% endif %}
+      <form method="post" action="{% url 'web:logout' %}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="inline-flex h-10 w-full items-center rounded-md px-3 text-body text-on-nav-muted transition-colors duration-150 hover:bg-nav-surface-hover hover:text-on-nav focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-accent">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 border-b border-divider bg-surface-0">
+      <div class="flex min-h-16 flex-wrap items-center gap-2 px-4 py-2 sm:px-6">
+        <details class="relative md:hidden">
+          <summary class="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-md text-on-surface-muted hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Open navigation">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </summary>
+          <div class="absolute left-0 top-12 z-30 max-h-[75vh] w-72 overflow-y-auto rounded-lg bg-nav-surface p-3 shadow-raised">
+            {% include "web/partials/_nav.html" %}
+            <form method="post" action="{% url 'web:logout' %}" class="mt-3 border-t border-white/10 pt-3">
+              {% csrf_token %}
+              <button type="submit" class="inline-flex h-10 w-full items-center rounded-md px-3 text-body text-on-nav-muted hover:bg-nav-surface-hover hover:text-on-nav">Sign out</button>
+            </form>
+          </div>
+        </details>
+
+        <div class="min-w-0 flex-1">
+          {% if breadcrumbs %}
+          <nav aria-label="Breadcrumb" class="text-caption text-on-surface-subtle">
+            {% for crumb in breadcrumbs %}
+              {% if not forloop.last %}<a href="{{ crumb.url }}" class="hover:text-on-surface hover:underline">{{ crumb.label }}</a><span class="mx-1" aria-hidden="true">/</span>{% else %}<span aria-current="page" class="text-on-surface-muted">{{ crumb.label }}</span>{% endif %}
+            {% endfor %}
+          </nav>
+          {% endif %}
+          <p class="truncate text-heading font-semibold text-on-surface">{{ page_title }}</p>
+        </div>
+
+        {% if workspace %}
+        <form method="get" action="{% url 'web:search' %}" role="search" class="hidden items-center sm:flex">
+          <label for="global-search" class="sr-only">Search Doku</label>
+          <div class="flex h-11 items-center rounded-md border border-outline bg-surface-0 pl-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+            <svg class="mr-2 h-4 w-4 shrink-0 text-on-surface-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            <input id="global-search" name="q" type="search" value="{{ request.GET.q|default:'' }}" placeholder="Search…" class="h-full w-36 bg-transparent pr-2 text-body text-on-surface placeholder:text-on-surface-subtle focus:outline-none lg:w-56">
+          </div>
+        </form>
+        <a href="{% url 'web:notifications' %}" class="relative inline-flex h-11 items-center gap-2 rounded-md px-3 text-body text-on-surface-muted hover:bg-surface-2 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+          <span class="hidden lg:inline">Notifications</span>
+          {% if unread_count %}
+          <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-nav-accent px-1.5 text-caption font-bold text-on-nav-accent" aria-label="{{ unread_count }} unread notifications">{{ unread_count }}</span>
+          {% endif %}
+        </a>
+        <span class="hidden text-body-small text-on-surface-muted xl:inline">{{ user.display_name }}</span>
+        {% endif %}
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6">
+      {% if messages %}
+      <div class="mb-4 flex flex-col gap-2" aria-live="polite">
+        {% for message in messages %}
+        <div role="status" class="flex items-start gap-2 rounded-md border px-3 py-2.5 text-body-small {% if message.tags == 'error' %}border-danger-border bg-danger-container text-on-danger-container{% elif message.tags == 'success' %}border-success/30 bg-success-container text-success{% else %}border-outline bg-primary-soft text-on-primary-container{% endif %}">
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block app_content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="session-warning" role="alert" hidden class="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-warning/30 bg-surface-0 p-4 shadow-raised">
+    <p class="text-body text-on-surface">Your session will lock in <span id="session-countdown" class="font-semibold">60</span> seconds due to inactivity.</p>
+    <button id="session-stay" type="button" class="btn btn-primary btn-sm mt-3">Stay signed in</button>
+  </div>
+</div>
+<script src="{% static 'web/js/session.js' %}" defer></script>
+{% endblock %}

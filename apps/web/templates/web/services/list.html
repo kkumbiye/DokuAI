@@ -1,0 +1,47 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Services</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Standard services offered by the business.</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'web:products' %}" class="btn-secondary">Products</a>
+      {% if workspace|can:"services.create" %}<a href="{% url 'web:service_new' %}" class="btn-primary">Add service</a>{% endif %}
+    </div>
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="service-q" class="label">Search services</label>
+      <input id="service-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Name or code">
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Services">
+    {% if services %}
+    <table class="table">
+      <thead>
+        <tr><th class="th">Code</th><th class="th">Service</th><th class="th text-right">Standard price</th><th class="th">Status</th></tr>
+      </thead>
+      <tbody>
+        {% for service in services %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td font-mono text-body-small">{{ service.service_code }}</td>
+          <td class="td">{{ service.name }}</td>
+          <td class="td money">{{ service.standard_price|money:service.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=service.status tone=service.status|status_tone %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="td text-center text-on-surface-muted">No services found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No services found</p><p class="mt-1 text-body-small text-on-surface-muted">Add the first standard service your business offers.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

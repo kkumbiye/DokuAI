@@ -98,7 +98,11 @@ def add_membership(*, user, business, role_names=None, assigned_by=None) -> Busi
     )
     if role_names:
         for role_name in role_names:
-            role = Role.objects.filter(business__in=[None, business], name=role_name).first()
+            # Business-scoped roles override shared system templates, whose
+            # ``business`` is NULL (a NULL never matches ``IN`` in SQL).
+            role = Role.objects.filter(business=business, name=role_name).first()
+            if role is None:
+                role = Role.objects.filter(business__isnull=True, name=role_name).first()
             if role is None:
                 continue
             UserRoleAssignment.objects.get_or_create(

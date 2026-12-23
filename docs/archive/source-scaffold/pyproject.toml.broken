@@ -1,0 +1,141 @@
+[project]
+name = "doku"
+version = "1.0.0-dev"
+description = "DokuAI - Universal Intelligent Business Operating Environment"
+readme = "README.md"
+authors = [{name = "DokuAI", email = "dev@dokuai.example"}]
+license = {text = "Proprietary"}
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    # Core
+    "django>=5.0,<6.0",
+    "djangorestframework>=3.15,<4.0",
+    "kivy>=2.3,<3.0",
+    "kivymd>=2.0,<3.0",
+    # Database
+    "psycopg2-binary>=2.9,<3.0",
+    # Utilities
+    "python-dotenv>=1.0,<2.0",
+    "pydantic>=2.0,<3.0",
+    "requests>=2.31,<3.0",
+    "structlog>=24.0,<25.0",
+    "tenacity>=8.0,<9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.5,<1.0",
+    "pytest>=8.0,<9.0",
+    "pytest-django>=4.8,<5.0",
+    "pytest-cov>=5.0,<6.0",
+    "pytest-asyncio>=0.23,<1.0",
+    "mypy>=1.10,<2.0",
+    "types-requests>=2.31,<3.0",
+    "pre-commit>=3.0,<4.0",
+]
+desktop = [
+    "kivy[base]>=2.3,<3.0",
+    "kivymd>=2.0,<3.0",
+]
+backend = [
+    "gunicorn>=22.0,<23.0",
+    "django-cors-headers>=4.0,<5.0",
+    "django-filter>=23.0,<24.0",
+    "drf-spectacular>=0.27,<1.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["packages", "apps"]
+include = ["doku*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["packages", "apps"]
+exclude = [
+    ".git",
+    "__pycache__",
+    "*.pyc",
+    "dist",
+    "build",
+    ".venv",
+    "venv",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "W",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "T20", # flake8-print
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+    "B008",  # function calls in default arguments
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+indent-width = 4
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+no_implicit_optional = true
+strict_optional = true
+
+[tool.pytest.ini_options]
+pythonpath = ["apps", "packages"]
+testpaths = ["tests", "apps"]
+addopts = "-v --strict-markers"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "desktop: Desktop application tests",
+    "backend: Backend tests",
+    "slow: Slow tests",
+]
+
+[tool.coverage.run]
+source = ["packages", "apps"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/settings/*",
+    "*/bootstrap/*",
+]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.setuptools.package-dir]
+"" = "packages"
+"apps.desktop" = "apps/desktop"
+"apps.backend" = "apps/backend"

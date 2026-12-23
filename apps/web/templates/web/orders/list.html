@@ -1,0 +1,54 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Orders</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Customer orders and their progress.</p>
+    </div>
+    {% if workspace|can:"orders.create" %}<a href="{% url 'web:order_new' %}" class="btn-primary">New order</a>{% endif %}
+  </div>
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    <div class="min-w-48 flex-1">
+      <label for="order-q" class="label">Search orders</label>
+      <input id="order-q" name="q" type="search" value="{{ query }}" class="input" placeholder="Order number or customer">
+    </div>
+    <div class="min-w-40">
+      <label for="order-status" class="label">Status</label>
+      <select id="order-status" name="status" class="input">
+        <option value="">All statuses</option>
+        <option value="Draft" {% if status == "Draft" %}selected{% endif %}>Draft</option>
+        <option value="Confirmed" {% if status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+        <option value="In Progress" {% if status == "In Progress" %}selected{% endif %}>In Progress</option>
+        <option value="Ready" {% if status == "Ready" %}selected{% endif %}>Ready</option>
+        <option value="Fulfilled" {% if status == "Fulfilled" %}selected{% endif %}>Fulfilled</option>
+        <option value="Cancelled" {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-secondary">Filter</button>
+  </form>
+  <section class="surface" aria-label="Orders">
+    {% if orders %}
+    <table class="table">
+      <thead><tr><th class="th">Order</th><th class="th">Customer</th><th class="th">Type</th><th class="th">Order date</th><th class="th text-right">Total</th><th class="th">Status</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr class="border-b border-divider last:border-0 hover:bg-primary-soft">
+          <td class="td"><a href="{% url 'web:order_detail' order.pk %}" class="link font-mono">{{ order.order_number }}</a></td>
+          <td class="td">{{ order.customer.display_name }}</td>
+          <td class="td text-on-surface-muted">{{ order.order_type }}</td>
+          <td class="td whitespace-nowrap">{{ order.order_date|date:"j M Y" }}</td>
+          <td class="td money">{{ order.grand_total|money:order.currency_code }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=order.order_status tone=order.order_status|status_tone %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center"><p class="text-body font-semibold text-on-surface">No orders found</p><p class="mt-1 text-body-small text-on-surface-muted">Adjust the filters or create a new order.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

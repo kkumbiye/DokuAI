@@ -10,7 +10,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from doku_platform.api.exceptions import BusinessContextRequired, DokuAPIError, ErrorCode
-from doku_platform.api.views import DokuViewSet
+from doku_platform.api.views import DokuMixin, DokuViewSet
 from modules.identity import selectors, services
 from modules.identity.models import Role, User
 from modules.identity.serializers import (
@@ -104,7 +104,7 @@ class MyBusinessesView(APIView):
         return Response(MembershipSerializer(memberships, many=True).data)
 
 
-class MyPermissionsView(APIView):
+class MyPermissionsView(DokuMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):

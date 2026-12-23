@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doku — Paper</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+    display: flex;
+    background: #FFFFFF;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+  .brand {
+    width: 50%;
+    background: #EEF2F6;
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #CBD5E1;
+  }
+  .wordmark { font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -1.5px; color: #2563EB; }
+  .rule { width: 48px; height: 3px; background: #2563EB; margin: 22px 0 26px; }
+  .tagline { font-size: 17px; line-height: 1.55; color: #475569; max-width: 360px; }
+  .brand-foot { margin-top: auto; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: #64748B; }
+
+  .form-side { width: 50%; display: flex; align-items: center; justify-content: center; padding: 40px 64px; }
+  .form { width: 380px; }
+  h1 { font-size: 24px; line-height: 1.33; font-weight: 600; }
+  .sub { font-size: 14px; color: #64748B; margin: 4px 0 30px; }
+  .field { margin-bottom: 20px; }
+  .label { font-size: 13px; font-weight: 600; color: #0F172A; margin-bottom: 6px; }
+  .req { color: #DC2626; }
+  .input {
+    position: relative; height: 56px; border: 1px solid #CBD5E1; border-radius: 8px;
+    background: #FFFFFF; display: flex; align-items: center; padding: 0 14px;
+  }
+  .input svg { flex: 0 0 auto; margin-right: 10px; }
+  .input input {
+    border: 0; outline: 0; width: 100%; font-size: 16px; font-family: inherit;
+    color: #0F172A; background: transparent;
+  }
+  .input input::placeholder { color: #94A3B8; }
+  .eye { position: absolute; right: 14px; display: flex; }
+  .btn {
+    height: 48px; width: 100%; border: 0; border-radius: 8px; background: #2563EB;
+    color: #FFFFFF; font-size: 14px; font-weight: 600; font-family: inherit;
+    margin-top: 12px; display: flex; align-items: center; justify-content: center;
+  }
+  .status { display: flex; align-items: center; gap: 7px; margin-top: 22px; font-size: 12px; color: #64748B; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #15803D; }
+</style>
+</head>
+<body>
+  <aside class="brand">
+    <div class="wordmark">Doku</div>
+    <div class="rule"></div>
+    <div class="tagline">Intelligent business operating environment. Local-first, exact, and built for the shop floor.</div>
+    <div class="brand-foot">Version 1.0 · Desktop</div>
+  </aside>
+
+  <main class="form-side">
+    <div class="form">
+      <h1>Sign in</h1>
+      <div class="sub">Use your Doku account to continue.</div>
+
+      <div class="field">
+        <div class="label">Username <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input placeholder="e.g. owner">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">Password <span class="req">*</span></div>
+        <div class="input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input type="password" value="demo-password">
+          <span class="eye">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn">Sign in</button>
+
+      <div class="status"><span class="dot"></span> Local backend connected</div>
+    </div>
+  </main>
+</body>
+</html>

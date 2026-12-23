@@ -1,8 +1,11 @@
 #: import dp kivy.metrics.dp
 #: import doku_tokens doku_ui.tokens
 
-# Reusable template: a single navigation destination row.
-# Selection highlight is toggled from Python via md_bg_color.
+# Reusable template: a single navigation destination row on the navy rail.
+# Visual states are set from Python (see MainScreen.set_active):
+#   active  -> nav_surface_active + teal leading bar
+#   idle    -> transparent
+# ``badge`` is an optional integer; 0 hides the pill.
 
 <NavItem>:
     size_hint_y: None
@@ -15,5 +18,26 @@
         on_press: app.show(root.destination)
         MDButtonIcon:
             icon: root.icon
+            theme_icon_color: "Custom"
+            icon_color: doku_tokens.COLORS.on_nav
         MDButtonText:
-            text: root.label
+            text: "" if root.compact else root.label
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_nav
+            opacity: 0 if root.compact else 1
+            size_hint_x: None if root.compact else 1
+            width: 0 if root.compact else self.texture_size[0]
+        MDLabel:
+            id: badge
+            size_hint: None, None
+            size: (0, 0) if root.compact else (dp(28), dp(20))
+            pos_hint: {"center_y": 0.5}
+            text: ("" if root.compact else (str(root.badge) if root.badge > 0 else ""))
+            font_size: "10sp"
+            halign: "center"
+            valign: "middle"
+            theme_text_color: "Custom"
+            text_color: doku_tokens.COLORS.on_nav_accent
+            md_bg_color: (0, 0, 0, 0) if root.compact else (doku_tokens.COLORS.nav_accent if root.badge > 0 else (0, 0, 0, 0))
+            radius: [dp(10)] * 4
+            opacity: 0 if root.compact else 1

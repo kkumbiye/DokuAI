@@ -1,0 +1,59 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Users and Roles</h1>
+      <p class="mt-1 text-body text-on-surface-muted">People who can sign in to this business and the roles defined for it.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"users.create" %}<a href="{% url 'web:user_new' %}" class="btn-primary">New user</a>{% endif %}
+      <a href="{% url 'web:roles' %}" class="btn-secondary">Roles and permissions</a>
+    </div>
+  </div>
+
+  <section class="surface" aria-label="Users">
+    <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Users</h2></div>
+    {% if users %}
+    <table class="table">
+      <thead><tr><th class="th">Username</th><th class="th">Name</th><th class="th">Email</th><th class="th">Active</th></tr></thead>
+      <tbody>
+        {% for member in users %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ member.username }}</td>
+          <td class="td">{{ member.get_full_name|default:"—" }}</td>
+          <td class="td text-on-surface-muted">{{ member.email|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=member.is_active|yesno:"Active,Inactive" tone=member.is_active|yesno:"success,danger" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No users are assigned to this business yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="surface" aria-label="Roles">
+    <div class="border-b border-divider px-4 py-3"><h2 class="panel-title">Roles</h2></div>
+    {% if roles %}
+    <table class="table">
+      <thead><tr><th class="th">Role</th><th class="th">Description</th><th class="th">Type</th><th class="th">Action</th></tr></thead>
+      <tbody>
+        {% for role in roles %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ role.name }}</td>
+          <td class="td text-on-surface-muted">{{ role.description|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=role.is_system_role|yesno:"System,Custom" tone="info" %}</td>
+          <td class="td"><a href="{% url 'web:role_edit' role.pk %}" class="link">{% if role.business_id == workspace.business.pk %}Edit{% else %}View{% endif %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No roles are defined for this business.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

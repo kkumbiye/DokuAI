@@ -1,10 +1,14 @@
 #: import dp kivy.metrics.dp
 #: import doku_tokens doku_ui.tokens
 
-# Application shell — nav panel / workspace host / status bar.
+# Application shell — navy navigation rail / workspace host / status bar.
+#
+# Navigation is grouped (see desktop.screens.NAV_GROUPS).  Each group is a
+# collapsible NavGroup row built by MainScreen at load time; destinations
+# hidden by role are not added, and empty groups are dropped entirely.
+#
 # The workspace host (id: content) receives one view widget per destination,
-# attached from Python (see desktop.screens registry).  The reusable NavItem
-# template lives in ui/nav_item.kv.
+# attached from Python (see desktop.screens registry).
 
 <MainScreen>:
     MDBoxLayout:
@@ -13,75 +17,68 @@
         MDBoxLayout:
             orientation: "horizontal"
 
-            # -- left navigation panel ------------------------------------
+            # -- left navigation panel (navy rail) --------------------------
             MDBoxLayout:
+                id: nav_panel
                 orientation: "vertical"
                 size_hint_x: None
                 width: dp(248)
+                opacity: 1
+                disabled: not root.nav_open
                 padding: dp(10), dp(16)
-                md_bg_color: doku_tokens.COLORS.surface_1
+                md_bg_color: doku_tokens.COLORS.nav_surface
 
+                # Brand block.
                 MDBoxLayout:
                     orientation: "vertical"
                     size_hint_y: None
-                    height: dp(64)
-                    padding: dp(12), 0, 0, dp(12)
+                    height: dp(64) if root.nav_open else dp(48)
+                    padding: (dp(12), 0, 0, dp(12)) if root.nav_open else (0, 0, 0, dp(8))
+                    spacing: dp(2)
                     MDLabel:
-                        text: "Doku"
+                        text: "Doku" if root.nav_open else "D"
                         bold: True
                         font_size: "22sp"
-                        halign: "left"
+                        halign: "left" if root.nav_open else "center"
                         theme_text_color: "Custom"
-                        text_color: doku_tokens.COLORS.primary
+                        text_color: doku_tokens.COLORS.on_nav
                     MDLabel:
-                        text: "Business operating environment"
+                        text: "Business operating environment" if root.nav_open else ""
                         font_size: "10sp"
                         halign: "left"
+                        opacity: 1 if root.nav_open else 0
+                        size_hint_y: None
+                        height: self.texture_size[1] if root.nav_open else 0
                         theme_text_color: "Custom"
-                        text_color: doku_tokens.COLORS.on_surface_muted
+                        text_color: doku_tokens.COLORS.on_nav_muted
 
-                MDBoxLayout:
-                    id: nav_box
-                    orientation: "vertical"
-                    adaptive_height: True
-                    spacing: dp(2)
-                    NavItem:
-                        destination: "Command Centre"
-                        icon: "view-dashboard-outline"
-                        label: "Command Centre"
-                    NavItem:
-                        destination: "Point of Sale"
-                        icon: "point-of-sale"
-                        label: "Point of Sale"
-                    NavItem:
-                        destination: "Inventory"
-                        icon: "package-variant-closed"
-                        label: "Inventory"
-                    NavItem:
-                        destination: "Customers"
-                        icon: "account-multiple-outline"
-                        label: "Customers"
-                    NavItem:
-                        destination: "Printing & Orders"
-                        icon: "printer-outline"
-                        label: "Printing & Orders"
-                    NavItem:
-                        destination: "Sales History"
-                        icon: "receipt-text-outline"
-                        label: "Sales History"
-                    NavItem:
-                        destination: "Reports"
-                        icon: "chart-box-outline"
-                        label: "Reports"
+                # Groups + destination rows are built from Python.
+                MDScrollView:
+                    MDBoxLayout:
+                        id: nav_box
+                        orientation: "vertical"
+                        adaptive_height: True
+                        spacing: dp(2)
 
             # -- workspace host ----------------------------------------------
             MDBoxLayout:
                 orientation: "vertical"
                 padding: dp(24), dp(16)
-                DokuScreenHeader:
-                    id: header
-                    title: "Command Centre"
-                    subtitle: ""
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: dp(64)
+                    spacing: dp(4)
+                    MDIconButton:
+                        id: nav_toggle
+                        icon: "menu-open" if root.nav_open else "menu"
+                        theme_icon_color: "Custom"
+                        icon_color: doku_tokens.COLORS.on_surface
+                        on_release: root.toggle_nav()
+                        pos_hint: {"center_y": 0.5}
+                    DokuScreenHeader:
+                        id: header
+                        title: "Command Centre"
+                        subtitle: ""
                 MDBoxLayout:
                     id: content
                     orientation: "vertical"

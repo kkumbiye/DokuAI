@@ -1,0 +1,102 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">New printing job</h1>
+    <p class="mt-1 text-body text-on-surface-muted">Record the job and its print specification when a customer drops off work.</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="job_title" class="label">Job title <span aria-hidden="true">*</span></label>
+        <input id="job_title" name="job_title" class="input" required value="{{ form.job_title|default:'' }}">
+      </div>
+      <div>
+        <label for="customer" class="label">Customer</label>
+        <select id="customer" name="customer" class="input">
+          <option value="">Walk-in / no customer</option>
+          {% for customer in customers %}<option value="{{ customer.pk }}" {% if form.customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer.display_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="priority" class="label">Priority</label>
+        <select id="priority" name="priority" class="input">
+          <option value="Low" {% if form.priority == "Low" %}selected{% endif %}>Low</option>
+          <option value="Normal" {% if not form.priority or form.priority == "Normal" %}selected{% endif %}>Normal</option>
+          <option value="High" {% if form.priority == "High" %}selected{% endif %}>High</option>
+          <option value="Urgent" {% if form.priority == "Urgent" %}selected{% endif %}>Urgent</option>
+        </select>
+      </div>
+      <div>
+        <label for="expected_completion_date" class="label">Expected completion date</label>
+        <input id="expected_completion_date" name="expected_completion_date" type="date" class="input" value="{{ form.expected_completion_date|default:'' }}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="job_description" class="label">Job description</label>
+      <textarea id="job_description" name="job_description" class="textarea">{{ form.job_description|default:'' }}</textarea>
+    </div>
+
+    <h2 class="panel-title mt-5">Print specification</h2>
+    <div class="fieldset-grid mt-2">
+      <div>
+        <label for="document_type" class="label">Document type</label>
+        <input id="document_type" name="document_type" class="input" value="{{ form.document_type|default:'' }}" placeholder="e.g. Flyer, Booklet">
+      </div>
+      <div>
+        <label for="paper_size" class="label">Paper size</label>
+        <select id="paper_size" name="paper_size" class="input">
+          <option value="">Not specified</option>
+          <option value="A4" {% if form.paper_size == "A4" %}selected{% endif %}>A4</option>
+          <option value="A3" {% if form.paper_size == "A3" %}selected{% endif %}>A3</option>
+          <option value="A5" {% if form.paper_size == "A5" %}selected{% endif %}>A5</option>
+          <option value="Letter" {% if form.paper_size == "Letter" %}selected{% endif %}>Letter</option>
+        </select>
+      </div>
+      <div>
+        <label for="paper_type" class="label">Paper type</label>
+        <input id="paper_type" name="paper_type" class="input" value="{{ form.paper_type|default:'' }}">
+      </div>
+      <div>
+        <label for="colour_mode" class="label">Colour mode</label>
+        <select id="colour_mode" name="colour_mode" class="input">
+          <option value="">Not specified</option>
+          <option value="Colour" {% if form.colour_mode == "Colour" %}selected{% endif %}>Colour</option>
+          <option value="Mono" {% if form.colour_mode == "Mono" %}selected{% endif %}>Mono</option>
+        </select>
+      </div>
+      <div>
+        <label for="orientation" class="label">Orientation</label>
+        <select id="orientation" name="orientation" class="input">
+          <option value="">Not specified</option>
+          <option value="Portrait" {% if form.orientation == "Portrait" %}selected{% endif %}>Portrait</option>
+          <option value="Landscape" {% if form.orientation == "Landscape" %}selected{% endif %}>Landscape</option>
+        </select>
+      </div>
+      <div>
+        <label for="finishing_type" class="label">Finishing</label>
+        <input id="finishing_type" name="finishing_type" class="input" value="{{ form.finishing_type|default:'' }}">
+      </div>
+      <div>
+        <label for="page_count" class="label">Page count</label>
+        <input id="page_count" name="page_count" type="number" min="1" class="input" value="{{ form.page_count|default:'' }}">
+      </div>
+      <div>
+        <label for="copies" class="label">Copies</label>
+        <input id="copies" name="copies" type="number" min="1" class="input" value="{{ form.copies|default:'' }}">
+      </div>
+    </div>
+    <div class="mt-4">
+      <label for="special_instructions" class="label">Special instructions</label>
+      <textarea id="special_instructions" name="special_instructions" class="textarea">{{ form.special_instructions|default:'' }}</textarea>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Create job</button>
+      <a href="{% url 'web:printing' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

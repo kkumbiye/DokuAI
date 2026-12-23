@@ -1,12 +1,31 @@
 #: import dp kivy.metrics.dp
 
-# Command Centre — metric tile grid.  Tiles are attached from Python.
+# Command Centre — two-column headline tiles above a stack of widget cards.
+# Tiles go into ``metrics_slot``; cards are appended to ``content_slot`` from
+# Python (see desktop.screens.dashboard.dashboard_screen).
 
 <DashboardView>:
     MDScrollView:
-        MDGridLayout:
-            id: content_slot
-            cols: 2
+        bar_width: dp(6)
+        do_scroll_x: False
+
+        MDBoxLayout:
+            orientation: "vertical"
             adaptive_height: True
+            size_hint_y: None
             spacing: dp(16)
             padding: [dp(4), dp(8)]
+
+            MDGridLayout:
+                id: metrics_slot
+                cols: 2
+                adaptive_height: True
+                size_hint_y: None
+                spacing: dp(16)
+
+            MDBoxLayout:
+                id: content_slot
+                orientation: "vertical"
+                adaptive_height: True
+                size_hint_y: None
+                spacing: dp(16)

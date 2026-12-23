@@ -2,19 +2,22 @@
 
 ## Shape
 
-Modular monolith. One Django process, one SQLite file, one desktop client, all on
-the same machine. The backend is the authority; the desktop is a rendering and
-input layer.
+Modular monolith. One Django process, one SQLite file, one primary web client, all
+on the same machine. The backend is the authority; the client is a rendering and
+input layer. Doku V1 is web-first (ADR-052); KivyMD is the later desktop and
+mobile port target.
 
 ```
 ┌──────────────────────────────┐        ┌───────────────────────────────┐
-│ Doku Desktop (KivyMD)        │  HTTP  │ Doku Local Service (Django)   │
-│ screens, forms, navigation   │ ─────► │ /api/v1/…  JWT, envelope      │
-│ no database access           │ ◄───── │ modules + doku_platform       │
-└──────────────────────────────┘        └──────────────┬────────────────┘
-                                                       │ SQLite (WAL)
-                                                       ▼
-                                        .data/doku.sqlite3 + storage/
+│ Doku Web Client (V1)         │  HTTP  │ Doku Local Service (Django)   │
+│ browser, Django templates,   │ ─────► │ / (sessions + CSRF)           │
+│ HTMX, Tailwind; no DB access │ ◄───── │ /api/v1/…  JWT, envelope      │
+└──────────────────────────────┘        │ modules + doku_platform       │
+                                        └──────────────┬────────────────┘
+┌──────────────────────────────┐                       │ SQLite (WAL)
+│ Doku Desktop port (KivyMD,   │  HTTP  /api/v1/       ▼
+│ paused)                      │ ─────►  .data/doku.sqlite3 + storage/
+└──────────────────────────────┘
 ```
 
 Nothing else talks to the database. There is no second writer, no cloud
@@ -90,4 +93,5 @@ long-running work such as report exports.
 - Single business node, single writer. LAN multi-user and PostgreSQL are V1.2.
 - No cloud sync, no payment provider integration, no payroll, no tax filing.
 - KivyMD has no operating-system accessibility bridge; screen-reader support is
-  a documented limitation of the current desktop toolkit, not a design choice.
+  a documented limitation of the desktop port toolkit. The web-first V1 client
+  uses browser accessibility instead.

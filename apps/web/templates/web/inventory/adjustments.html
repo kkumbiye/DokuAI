@@ -1,0 +1,82 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Stock adjustments</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Record counted quantities and approve corrections.</p>
+    </div>
+    <a href="{% url 'web:inventory' %}" class="btn-secondary">Back to inventory</a>
+  </div>
+
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  {% if workspace|can:"inventory.adjust" %}
+  <section class="card" aria-labelledby="new-adjustment-heading">
+    <h2 id="new-adjustment-heading" class="panel-title">New adjustment</h2>
+    <form method="post" class="mt-3" novalidate>
+      {% csrf_token %}
+      <div class="fieldset-grid">
+        <div>
+          <label for="location" class="label">Location <span aria-hidden="true">*</span></label>
+          <select id="location" name="location" class="input" required>
+            <option value="">Choose a location</option>
+            {% for location in locations %}
+            <option value="{{ location.pk }}" {% if form.location == location.pk|stringformat:"s" %}selected{% endif %}>{{ location.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="product" class="label">Product <span aria-hidden="true">*</span></label>
+          <select id="product" name="product" class="input" required>
+            <option value="">Choose a product</option>
+            {% for product in products %}
+            <option value="{{ product.pk }}" {% if form.product == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }} ({{ product.sku }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="counted_quantity" class="label">Counted quantity <span aria-hidden="true">*</span></label>
+          <input id="counted_quantity" name="counted_quantity" inputmode="decimal" class="input" required value="{{ form.counted_quantity|default:'' }}">
+        </div>
+        <div>
+          <label for="reason" class="label">Reason</label>
+          <input id="reason" name="reason" class="input" value="{{ form.reason|default:'Stock adjustment' }}">
+        </div>
+      </div>
+      <button type="submit" class="btn-primary mt-4">Save adjustment</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="surface" aria-label="Adjustments">
+    {% if adjustments %}
+    <table class="table">
+      <thead><tr><th class="th">Adjustment</th><th class="th">Location</th><th class="th">Reason</th><th class="th">Status</th><th class="th text-right">Action</th></tr></thead>
+      <tbody>
+        {% for adjustment in adjustments %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-mono text-body-small">{{ adjustment.adjustment_number }}</td>
+          <td class="td">{{ adjustment.stock_location.name }}</td>
+          <td class="td text-on-surface-muted">{{ adjustment.reason|default:"—" }}</td>
+          <td class="td">{% include "web/partials/_chip.html" with label=adjustment.status tone=adjustment.status|status_tone %}</td>
+          <td class="td text-right">
+            {% if workspace|can:"inventory.adjust" %}
+              {% if adjustment.status == "pending_approval" or adjustment.status == "draft" %}
+              <form method="post" action="{% url 'web:inventory_adjustment_approve' adjustment.pk %}" class="inline">
+                {% csrf_token %}<button type="submit" class="btn-secondary btn-sm">Approve</button>
+              </form>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="p-4 text-body text-on-surface-muted">No stock adjustments recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

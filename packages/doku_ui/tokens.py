@@ -30,6 +30,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Final
 
 __all__ = [
+    "DokuTokens",
     "COLORS",
     "COLOR",
     "DokuColors",
@@ -58,6 +59,25 @@ __all__ = [
     "status_style",
     "priority_color",
 ]
+
+
+class _DokuTokens:
+    """Static accessor for Doku design tokens in KV rules.
+
+    This class provides read-only access to the token values defined in this
+    module so they can be used in KV ``#:import`` directives.  It does not hold
+    any state and should not be instantiated.
+    """
+
+    @classmethod
+    def __getattr__(cls, name: str):
+        # Check module-level instances
+        if name in globals():
+            return globals()[name]
+        raise AttributeError(f"module 'doku_ui.tokens' has no attribute '{name}'")
+
+
+DokuTokens = _DokuTokens()
 
 # ---------------------------------------------------------------------------
 # Colour
@@ -166,6 +186,18 @@ class DokuColors:
     data_amber: str = "#B45309"
     data_violet: str = "#6D28D9"
     data_slate: str = "#64748B"
+
+    # Navigation panel (shell) ---------------------------------------------
+    # Navy rail from the Doku shell design; teal marks the active destination.
+    # Every foreground listed here is contrast-checked against nav_surface
+    # (white >= 4.5:1, muted >= 4.5:1, active >= 4.5:1).
+    nav_surface: str = "#17263B"
+    nav_surface_hover: str = "#1F3350"
+    nav_surface_active: str = "#24405F"
+    on_nav: str = "#FFFFFF"
+    on_nav_muted: str = "#B9C6D6"
+    nav_accent: str = "#2DD4BF"
+    on_nav_accent: str = "#0B2A26"
 
     def as_dict(self) -> dict[str, str]:
         """Return the palette as a plain ``name -> value`` dictionary."""

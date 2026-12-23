@@ -1,0 +1,48 @@
+{% extends "web/base_app.html" %}
+
+{% block app_content %}
+<div class="mx-auto max-w-4xl">
+  <div class="mb-4">
+    <h1 class="text-title font-semibold text-on-surface">{% if role %}{{ role.name }}{% else %}New role{% endif %}</h1>
+    <p class="mt-1 text-body text-on-surface-muted">{% if role and not custom %}System role templates are shared and read-only.{% elif role %}Edit this business role.{% else %}Choose the permissions this role grants.{% endif %}</p>
+  </div>
+  {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="surface p-5" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-grid">
+      <div>
+        <label for="name" class="label">Role name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" class="input" required value="{% firstof form.name role.name '' %}" {% if not can_edit %}readonly{% endif %}>
+      </div>
+      <div>
+        <label for="description" class="label">Description</label>
+        <input id="description" name="description" class="input" value="{% firstof form.description role.description '' %}" {% if not can_edit %}readonly{% endif %}>
+      </div>
+    </div>
+
+    <fieldset class="mt-5">
+      <legend class="panel-title">Permissions</legend>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for group in permission_groups %}
+        <div class="rounded-md border border-divider p-3">
+          <p class="text-body-small font-semibold uppercase tracking-wide text-on-surface-subtle">{{ group.module }}</p>
+          <div class="mt-2 flex flex-col gap-1.5">
+            {% for permission in group.permissions %}
+            <label class="flex items-start gap-2 text-body-small text-on-surface">
+              <input type="checkbox" name="permissions" value="{{ permission.code }}" class="mt-0.5 h-4 w-4" {% if permission.code in selected_codes %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+              <span>{{ permission.name }} <span class="font-mono text-caption text-on-surface-subtle">{{ permission.code }}</span></span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="mt-5 flex flex-wrap gap-2">
+      {% if can_edit %}<button type="submit" class="btn-primary">{% if role %}Save changes{% else %}Create role{% endif %}</button>{% endif %}
+      <a href="{% url 'web:roles' %}" class="btn-secondary">{% if can_edit %}Cancel{% else %}Back to roles{% endif %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

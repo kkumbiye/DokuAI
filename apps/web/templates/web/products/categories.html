@@ -1,0 +1,49 @@
+{% extends "web/base_app.html" %}
+{% load web_tags %}
+
+{% block app_content %}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-title font-semibold text-on-surface">Product categories</h1>
+      <p class="mt-1 text-body text-on-surface-muted">Group products and services for filtering and reporting.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if workspace|can:"products.create" %}<a href="{% url 'web:category_new' %}" class="btn-primary">New category</a>{% endif %}
+      <a href="{% url 'web:products' %}" class="btn-secondary">Products and Services</a>
+    </div>
+  </div>
+
+  <section class="surface" aria-label="Categories">
+    {% if categories %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="th">Category</th>
+          <th class="th">Parent</th>
+          <th class="th">Description</th>
+          <th class="th">Products</th>
+          <th class="th">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+        <tr class="border-b border-divider last:border-0">
+          <td class="td font-medium">{{ category.name }}</td>
+          <td class="td text-on-surface-muted">{{ category.parent.name|default:"Top level" }}</td>
+          <td class="td text-on-surface-muted">{{ category.description|default:"—" }}</td>
+          <td class="td">{{ category.products.count }}</td>
+          <td class="td">{% if workspace|can:"products.update" %}<a href="{% url 'web:category_edit' category.pk %}" class="link">Edit</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-6 text-center">
+      <p class="text-body font-semibold text-on-surface">No categories yet</p>
+      <p class="mt-1 text-body-small text-on-surface-muted">Create categories to organise the products and services you sell.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

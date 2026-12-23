@@ -19,6 +19,10 @@ desktop = [
     "kivymd>=2.0",
     "requests>=2.31",
 ]
+desktop-reload = [
+    "kivy-reloader>=0.9.114,<1",
+    "kaki>=0.1.9,<1",
+]
 dev = [
     "pytest>=8.0",
     "pytest-django>=4.8",
@@ -52,7 +56,7 @@ ignore = ["B008"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
-pythonpath = ["apps/backend", "."]
+pythonpath = ["apps/backend", "apps", "."]
 testpaths = [
     "apps/backend/modules",
     "apps/backend/doku_platform",
